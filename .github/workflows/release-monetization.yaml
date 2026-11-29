@@ -129,6 +129,7 @@ jobs:
           private-key: ${{ secrets.ZUDOKU_GH_APP_PRIVATE_KEY }}
           owner: zuplo
           repositories: core
+          permission-actions: write
 
       - name: Trigger zudoku builder rebuild
         run: gh workflow run zudoku-builder.yaml --repo zuplo/core --ref main
