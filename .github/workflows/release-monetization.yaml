@@ -120,17 +120,3 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
-
-      - name: Generate a token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ vars.ZUDOKU_GH_APP_ID }}
-          private-key: ${{ secrets.ZUDOKU_GH_APP_PRIVATE_KEY }}
-          owner: zuplo
-          repositories: core
-
-      - name: Trigger zudoku builder rebuild
-        run: gh workflow run zudoku-builder.yaml --repo zuplo/core --ref main
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
