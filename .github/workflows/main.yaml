@@ -227,29 +227,6 @@ jobs:
           --header "Authorization: Bearer ${CF_ZONE_PURGE_ACCESS_TOKEN}" \
           --data '{ "purge_everything": true }'
 
-      - name: Generate a token
-        if: env.IS_RELEASE == 'true'
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ vars.ZUDOKU_GH_APP_ID }}
-          private-key: ${{ secrets.ZUDOKU_GH_APP_PRIVATE_KEY }}
-          owner: zuplo
-          repositories: |
-            docs
-            core
-          permission-actions: write
-
-      # Trigger updates of internal projects using Zudoku
-      - run: gh workflow run update-zudoku.yaml --repo zuplo/docs --ref main -f version="$ZUDOKU_VERSION"
-        if: env.IS_RELEASE == 'true'
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-      - run: gh workflow run zudoku-builder.yaml --repo zuplo/core --ref main
-        if: env.IS_RELEASE == 'true'
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-
       - name: Trigger Zuplo Docs Update
         if: env.IS_RELEASE == 'true'
         env:
