@@ -7,6 +7,14 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 12
+    groups:
+      # Minor and patch bumps land as one PR; majors stay individual
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # Maintain dependencies for npm
   - package-ecosystem: "npm"
@@ -38,3 +46,11 @@ updates:
           - "@types/react"
           - "@types/react-dom"
           - "@types/react-is"
+      # Catch-all for everything not matched by a group above (a dependency
+      # goes to the first group it matches). Majors stay individual PRs.
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
