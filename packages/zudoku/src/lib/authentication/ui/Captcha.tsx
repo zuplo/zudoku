@@ -23,13 +23,15 @@ declare global {
   interface Window {
     turnstile?: CaptchaApi;
     hcaptcha?: CaptchaApi;
+    [onloadCallback: `__zudokuCaptchaOnload_${string}`]:
+      | (() => void)
+      | undefined;
   }
 }
 
 const SCRIPT_URLS: Record<CaptchaConfig["provider"], string> = {
-  turnstile:
-    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
-  hcaptcha: "https://js.hcaptcha.com/1/api.js?render=explicit",
+  turnstile: "https://challenges.cloudflare.com/turnstile/v0/api.js",
+  hcaptcha: "https://js.hcaptcha.com/1/api.js",
 };
 
 // Only ever written from effects, so this stays empty during SSR.
@@ -43,15 +45,25 @@ const loadCaptchaApi = (provider: CaptchaConfig["provider"]) => {
     const existing = window[provider];
     if (existing) return resolve(existing);
 
-    const script = document.createElement("script");
-    script.src = SCRIPT_URLS[provider];
-    script.async = true;
-    script.onload = () => {
+    // Both SDKs call the `onload` query-parameter callback once they are
+    // initialized; the script element's load event can fire before that.
+    const callbackName = `__zudokuCaptchaOnload_${provider}` as const;
+    window[callbackName] = () => {
+      delete window[callbackName];
       const api = window[provider];
       if (api) return resolve(api);
       reject(new Error(`The ${provider} script loaded without its API.`));
     };
+
+    const url = new URL(SCRIPT_URLS[provider]);
+    url.searchParams.set("render", "explicit");
+    url.searchParams.set("onload", callbackName);
+
+    const script = document.createElement("script");
+    script.src = url.toString();
+    script.async = true;
     script.onerror = () => {
+      delete window[callbackName];
       scriptLoaders.delete(provider);
       script.remove();
       reject(new Error(`Could not load the ${provider} script.`));

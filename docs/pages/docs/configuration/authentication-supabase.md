@@ -370,8 +370,11 @@ missing from your Zudoku config, every email and password request fails with a c
 
 :::
 
-If your site sends a Content Security Policy, allow the provider's script and frame:
-`https://challenges.cloudflare.com` for Turnstile, or `https://*.hcaptcha.com` for hCaptcha.
+If your site sends a Content Security Policy, allow the provider's domains:
+
+- Turnstile: `https://challenges.cloudflare.com` in `script-src` and `frame-src`
+- hCaptcha: `https://hcaptcha.com` and `https://*.hcaptcha.com` in `script-src`, `frame-src`,
+  `style-src`, and `connect-src`
 
 ## Invite-only sign-ups
 
