@@ -1,6 +1,6 @@
 {
   "name": "zudoku",
-  "version": "0.94.0",
+  "version": "0.95.0",
   "type": "module",
   "engines": {
     "node": ">=22.22.0"
