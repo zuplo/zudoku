@@ -153,7 +153,7 @@
     "estree-util-value-to-estree": "3.5.0",
     "fast-equals": "6.1.0",
     "glob": "15.0.0",
-    "glob-parent": "6.0.2",
+    "glob-parent": "7.0.0",
     "graphql": "catalog:",
     "graphql-type-json": "0.3.2",
     "graphql-yoga": "6.1.0",
