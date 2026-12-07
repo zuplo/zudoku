@@ -26,11 +26,11 @@ allowBuilds:
 
 catalog:
   "@testing-library/dom": 10.4.2
-  "@testing-library/jest-dom": 7.0.1
+  "@testing-library/jest-dom": 8.0.0
   "@testing-library/react": 16.3.3
-  "@testing-library/user-event": 14.6.7
+  "@testing-library/user-event": 14.6.13
   "@types/node": 22.20.5
-  "@types/react": 19.3.0
+  "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   "@types/react-is": 19.3.0
   happy-dom: 21.0.4
@@ -42,7 +42,7 @@ catalog:
   typescript: 6.0.3
   "@typescript/native-preview": 7.0.0-dev.20260707.2
   graphql: 16.14.2
-  zod: 4.6.6
+  zod: 4.6.7
 
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
