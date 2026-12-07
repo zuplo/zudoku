@@ -86,6 +86,7 @@ const routes: RouteObject[] = [
       },
       { path: "first", element: <main>First tag</main> },
       { path: "missing", element: <Redirect to=".." replace /> },
+      { path: "unicode", element: <Redirect to="/api/日本語 テスト?q=%20" /> },
     ],
   },
   {
@@ -137,6 +138,11 @@ describe("handleRequest", () => {
   it.each([
     { path: "/api", location: "/api/first?a=1" },
     { path: "/api/missing", location: "/api" },
+    {
+      path: "/api/unicode",
+      location:
+        "/api/%E6%97%A5%E6%9C%AC%E8%AA%9E%20%E3%83%86%E3%82%B9%E3%83%88?q=%20",
+    },
   ])("redirects $path rendered with <Redirect>", async ({ path, location }) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const response = await renderPath(path);
