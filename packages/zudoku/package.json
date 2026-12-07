@@ -233,7 +233,7 @@
     "@types/unist": "3.0.3",
     "@types/yargs": "17.0.35",
     "@typescript/native-preview": "catalog:",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/coverage-v8": "5.1.2",
     "firebase": "12.19.0",
     "happy-dom": "catalog:",
     "mermaid": "11.17.2",
