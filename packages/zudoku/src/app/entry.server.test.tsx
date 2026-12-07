@@ -45,6 +45,7 @@ vi.mock("../lib/components/StatusPage.js", () => ({
 
 const { handleRequest } = await import("./entry.server.js");
 const { notFoundRoute } = await import("./notFoundRoute.js");
+const { Redirect } = await import("../lib/components/Redirect.js");
 
 const template =
   "<!doctype html><html><head></head><body><!--app-html--></body></html>";
@@ -76,6 +77,17 @@ const routes: RouteObject[] = [
     ),
   },
   { path: "/404", element: <main>Explicit status page</main> },
+  {
+    path: "/api",
+    children: [
+      {
+        index: true,
+        element: <Redirect to={{ pathname: "/api/first", search: "?a=1" }} />,
+      },
+      { path: "first", element: <main>First tag</main> },
+      { path: "missing", element: <Redirect to=".." replace /> },
+    ],
+  },
   {
     path: "/protected",
     element: <ExistingStatus status={401} />,
@@ -120,6 +132,20 @@ describe("handleRequest", () => {
 
     expect(response.status).toBe(status);
     expect(response.headers.get("Cache-Control")).toBe(cacheControl);
+  });
+
+  it.each([
+    { path: "/api", location: "/api/first?a=1" },
+    { path: "/api/missing", location: "/api" },
+  ])("redirects $path rendered with <Redirect>", async ({ path, location }) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await renderPath(path);
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe(location);
+    expect(await response.text()).toBe("");
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("serves a Markdown representation from the canonical URL", async () => {
