@@ -20,15 +20,15 @@ const trialAndPrepaid = () => {
 };
 
 describe("rate-card cadence display across shared price surfaces", () => {
-  it("renders $1,800/6 months with monthly hard-limit quotas on the pricing card", () => {
+  it("renders $720/3 months with monthly hard-limit quotas on the pricing card", () => {
     const plan = prepaidPlan();
     const original = JSON.stringify(plan);
     const { container } = render(<PricingCard plan={plan} />);
-    expect(screen.getByText("$1,800")).toBeInTheDocument();
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
-    expect(screen.getByText(/200,000/)).toBeInTheDocument();
-    expect(screen.getByText(/100,000/)).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\$1,800\s*\/month/);
+    expect(screen.getByText("$720")).toBeInTheDocument();
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
+    expect(screen.getByText(/7,500/)).toBeInTheDocument();
+    expect(screen.getByText(/25,000/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\$720\s*\/month/);
     expect(JSON.stringify(plan)).toBe(original);
   });
   it("uses the fee cadence in subscription price tags instead of the supplied plan cadence", () => {
@@ -40,8 +40,8 @@ describe("rate-card cadence display across shared price surfaces", () => {
         currency="USD"
       />,
     );
-    expect(screen.getByText("$1,800")).toBeInTheDocument();
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
+    expect(screen.getByText("$720")).toBeInTheDocument();
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
     expect(screen.queryByText("/month")).not.toBeInTheDocument();
   });
   it("retains the actual cadence when checkout omits a fallback cadence", () => {
@@ -52,19 +52,19 @@ describe("rate-card cadence display across shared price surfaces", () => {
         size="lg"
       />,
     );
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
   });
-  it("renders monthly fees on six-month plans as monthly without multiplying their amounts", () => {
+  it("renders monthly fees on quarterly plans as monthly without multiplying their amounts", () => {
     const input = prepaidPlan();
-    input.billingCadence = "P6M";
+    input.billingCadence = "P3M";
     const fee = input.phases[0].rateCards.at(-1);
     if (fee?.type !== "flat_fee") throw new Error("Expected fixture fee");
     fee.billingCadence = "P1M";
-    fee.price = { type: "flat", amount: "2.99" };
+    fee.price = { type: "flat", amount: "4.25" };
     render(<PricingCard plan={input} />);
-    expect(screen.getByText("$2.99")).toBeInTheDocument();
+    expect(screen.getByText("$4.25")).toBeInTheDocument();
     expect(screen.getByText("/month")).toBeInTheDocument();
-    expect(screen.queryByText("$17.94")).not.toBeInTheDocument();
+    expect(screen.queryByText("$12.75")).not.toBeInTheDocument();
   });
   it("shows fees with multiple cadences separately", () => {
     const input = prepaidPlan();
@@ -76,11 +76,11 @@ describe("rate-card cadence display across shared price surfaces", () => {
       price: { type: "flat", amount: "10" },
     });
     render(<PricingCard plan={input} />);
-    expect(screen.getByText("$1,800")).toBeInTheDocument();
+    expect(screen.getByText("$720")).toBeInTheDocument();
     expect(screen.getByText("$10")).toBeInTheDocument();
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
     expect(screen.getByText("/month")).toBeInTheDocument();
-    expect(screen.queryByText("$1,810")).not.toBeInTheDocument();
+    expect(screen.queryByText("$730")).not.toBeInTheDocument();
   });
   it("shows the correct fee period in a trial-to-paid schedule", () => {
     const input = trialAndPrepaid();
@@ -95,8 +95,8 @@ describe("rate-card cadence display across shared price surfaces", () => {
     );
     expect(screen.getByText("First month")).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\$1,800\s*\/month/);
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\$720\s*\/month/);
   });
   it("does not mislabel the price in per-phase entitlement headers", () => {
     const input = trialAndPrepaid();
@@ -107,8 +107,8 @@ describe("rate-card cadence display across shared price surfaces", () => {
         currency="USD"
       />,
     );
-    expect(container.textContent).toContain("$1,800/6 months");
-    expect(container.textContent).not.toContain("$1,800/month");
+    expect(container.textContent).toContain("$720/3 months");
+    expect(container.textContent).not.toContain("$720/month");
   });
   it("renders unlike rates separately inside an individual phase header", () => {
     const input = prepaidPlan();
@@ -126,8 +126,8 @@ describe("rate-card cadence display across shared price surfaces", () => {
         currency="USD"
       />,
     );
-    expect(container.textContent).toContain("$10/month + $1,800/6 months");
-    expect(container.textContent).not.toContain("$1,810");
+    expect(container.textContent).toContain("$10/month + $720/3 months");
+    expect(container.textContent).not.toContain("$730");
   });
   it("does not collapse phases that have equal amounts but different cadences", () => {
     const input = prepaidPlan();
@@ -141,7 +141,7 @@ describe("rate-card cadence display across shared price surfaces", () => {
           key: "monthly",
           name: "Monthly",
           billingCadence: "P1M",
-          price: { type: "flat", amount: "1800" },
+          price: { type: "flat", amount: "720" },
         },
       ],
     });
@@ -174,18 +174,18 @@ describe("mixed-cadence display compatibility", () => {
         ),
       );
       expect(screen.getByText("$10")).toBeInTheDocument();
-      expect(screen.getByText("$1,800")).toBeInTheDocument();
+      expect(screen.getByText("$720")).toBeInTheDocument();
       expect(screen.getByText("/month")).toBeInTheDocument();
-      expect(screen.getByText("/6 months")).toBeInTheDocument();
+      expect(screen.getByText("/3 months")).toBeInTheDocument();
       expect(container.textContent).toContain("+");
-      expect(container.textContent).not.toContain("$1,810");
+      expect(container.textContent).not.toContain("$730");
     },
   );
 
   it.each([
-    ["EUR", "€1,800"],
-    ["GBP", "£1,800"],
-    ["JPY", "¥1,800"],
+    ["EUR", "€720"],
+    ["GBP", "£720"],
+    ["JPY", "¥720"],
   ])(
     "preserves %s prices, badges, payment messaging, and the subscribe action",
     (currency, amount) => {
@@ -201,7 +201,7 @@ describe("mixed-cadence display compatibility", () => {
         />,
       );
       expect(screen.getByText(amount)).toBeInTheDocument();
-      expect(screen.getByText("/6 months")).toBeInTheDocument();
+      expect(screen.getByText("/3 months")).toBeInTheDocument();
       expect(screen.getByText("Most Popular")).toBeInTheDocument();
       expect(screen.getByText("No CC required")).toBeInTheDocument();
       expect(
@@ -219,7 +219,7 @@ describe("mixed-cadence display compatibility", () => {
       render(<PricingCard plan={input} />);
       expect(screen.getByText("Custom")).toBeInTheDocument();
       expect(screen.getByText("Contact Sales")).toBeInTheDocument();
-      expect(screen.queryByText("$1,800")).not.toBeInTheDocument();
+      expect(screen.queryByText("$720")).not.toBeInTheDocument();
     },
   );
 

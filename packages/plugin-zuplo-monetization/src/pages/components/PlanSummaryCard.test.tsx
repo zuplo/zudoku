@@ -10,17 +10,17 @@ describe("checkout and plan-change price summary", () => {
         plan={prepaidPlan()}
         descriptionFallback="Plan"
         taxLabel="tax"
-        taxAmount={36000}
+        taxAmount={14400}
         taxInclusive={false}
       />,
     );
-    expect(screen.getByText("$1,800")).toBeInTheDocument();
-    expect(screen.getByText("/6 months")).toBeInTheDocument();
+    expect(screen.getByText("$720")).toBeInTheDocument();
+    expect(screen.getByText("/3 months")).toBeInTheDocument();
     expect(screen.getByText("Plan billing cadence: month")).toBeInTheDocument();
     expect(screen.queryByText("Billed monthly")).not.toBeInTheDocument();
-    expect(screen.getByText(/200,000/)).toBeInTheDocument();
-    expect(screen.getByText(/100,000/)).toBeInTheDocument();
-    expect(screen.getByText("+ $360.00 tax")).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\$1,800\s*\/month/);
+    expect(screen.getByText(/7,500/)).toBeInTheDocument();
+    expect(screen.getByText(/25,000/)).toBeInTheDocument();
+    expect(screen.getByText("+ $144.00 tax")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\$720\s*\/month/);
   });
 });

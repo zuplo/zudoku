@@ -23,13 +23,13 @@ describe("recurring flat-fee price cadences", () => {
       });
     }
   });
-  it("retains the customer plan's six-month rate without changing monthly quotas", () => {
+  it("retains the fictional plan's quarterly rate without changing monthly quotas", () => {
     const input = prepaidPlan();
     const original = JSON.stringify(input);
     expect(formatPlanPrice(input)).toEqual({
       type: "priced",
-      amount: 1800,
-      rates: [{ amount: 1800, billingCadence: "P6M" }],
+      amount: 720,
+      rates: [{ amount: 720, billingCadence: "P3M" }],
     });
     expect(JSON.stringify(input)).toBe(original);
   });
@@ -55,7 +55,7 @@ describe("recurring flat-fee price cadences", () => {
     expect(
       getRecurringFlatFeePrice(
         [
-          fee("1800", "P6M"),
+          fee("720", "P3M"),
           fee("500", null, "setup"),
           fee("0", "P1M", "free"),
           fee("NaN", "P1Y", "invalid"),
@@ -63,14 +63,14 @@ describe("recurring flat-fee price cadences", () => {
         "P1M",
       ),
     ).toEqual({
-      amount: 1800,
-      rates: [{ amount: 1800, billingCadence: "P6M" }],
+      amount: 720,
+      rates: [{ amount: 720, billingCadence: "P3M" }],
     });
   });
-  it("does not project a monthly fee into a six-month total", () => {
-    expect(getRecurringFlatFeePrice([fee("2.99", "P1M")], "P6M")).toEqual({
-      amount: 2.99,
-      rates: [{ amount: 2.99, billingCadence: "P1M" }],
+  it("does not project a monthly fee into a quarterly total", () => {
+    expect(getRecurringFlatFeePrice([fee("4.25", "P1M")], "P3M")).toEqual({
+      amount: 4.25,
+      rates: [{ amount: 4.25, billingCadence: "P1M" }],
     });
   });
   it("groups fees deterministically regardless of their order", () => {
@@ -87,20 +87,20 @@ describe("legacy rate-card cadence fallback", () => {
       '{"type":"flat_fee","key":"legacy_fee","name":"Legacy Fee","price":{"type":"flat","amount":"20"}}',
     );
     const original = JSON.stringify(legacy);
-    expect(getRecurringFlatFeePrice([legacy], "P6M")).toEqual({ amount: 20 });
+    expect(getRecurringFlatFeePrice([legacy], "P3M")).toEqual({ amount: 20 });
     expect(JSON.stringify(legacy)).toBe(original);
   });
-  it("does not replace an explicit six-month period while resolving a legacy fee", () => {
+  it("does not replace an explicit quarterly period while resolving a legacy fee", () => {
     const legacy: RateCard = JSON.parse(
       '{"type":"flat_fee","key":"legacy_fee","name":"Legacy Fee","price":{"type":"flat","amount":"20"}}',
     );
     expect(
-      getRecurringFlatFeePrice([legacy, fee("1800", "P6M")], "P1M"),
+      getRecurringFlatFeePrice([legacy, fee("720", "P3M")], "P1M"),
     ).toEqual({
-      amount: 1820,
+      amount: 740,
       rates: [
         { amount: 20, billingCadence: "P1M" },
-        { amount: 1800, billingCadence: "P6M" },
+        { amount: 720, billingCadence: "P3M" },
       ],
     });
   });

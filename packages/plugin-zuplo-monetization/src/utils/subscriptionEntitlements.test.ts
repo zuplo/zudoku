@@ -717,44 +717,44 @@ describe("hasSubscriptionEntitlements", () => {
 });
 
 describe("mixed-cadence subscription prices", () => {
-  it("uses the six-month service period from actual provisioned items", () => {
+  it("uses the quarterly service period from actual provisioned items", () => {
     const input = makeSubscription({
-      items: [{ ...feeItem("1800"), billingCadence: "P6M" }],
+      items: [{ ...feeItem("720"), billingCadence: "P3M" }],
     });
     const view = getSubscriptionPlanView(input);
     expect(view.billingCadence).toBe("P1M");
     expect(view.priceLabel).toEqual({
       type: "priced",
-      amount: 1800,
-      rates: [{ amount: 1800, billingCadence: "P6M" }],
+      amount: 720,
+      rates: [{ amount: 720, billingCadence: "P3M" }],
     });
     expect(getSubscriptionPhaseViews(input)[0].priceLabel).toEqual(
       view.priceLabel,
     );
   });
-  it("retains six-month fees and monthly quotas in the catalog fallback", () => {
+  it("retains quarterly fees and monthly quotas in the catalog fallback", () => {
     const input = makeSubscription({});
     input.plan = prepaidPlan();
     const view = getSubscriptionPlanView(input);
     expect(view.usingItems).toBe(false);
     expect(view.priceLabel).toEqual({
       type: "priced",
-      amount: 1800,
-      rates: [{ amount: 1800, billingCadence: "P6M" }],
+      amount: 720,
+      rates: [{ amount: 720, billingCadence: "P3M" }],
     });
     expect(
       view.fallbackPhases[0].rateCards[0].entitlementTemplate,
-    ).toMatchObject({ usagePeriod: "P1M", issueAfterReset: 200000 });
+    ).toMatchObject({ usagePeriod: "P1M", issueAfterReset: 7500 });
   });
   it("uses the subscription billing cadence when it differs from an embedded catalog snapshot", () => {
     const input = makeSubscription({});
     input.plan = prepaidPlan();
-    input.plan.billingCadence = "P6M";
-    // The catalog says six-month billing, but this subscription retains monthly billing.
+    input.plan.billingCadence = "P3M";
+    // The catalog says quarterly billing, but this subscription retains monthly billing.
     expect(getSubscriptionPlanView(input).priceLabel).toEqual({
       type: "priced",
-      amount: 1800,
-      rates: [{ amount: 1800, billingCadence: "P6M" }],
+      amount: 720,
+      rates: [{ amount: 720, billingCadence: "P3M" }],
     });
   });
 });

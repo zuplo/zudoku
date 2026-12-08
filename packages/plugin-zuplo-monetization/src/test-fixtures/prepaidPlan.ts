@@ -1,10 +1,11 @@
 import type { Plan, RateCard } from "../types/PlanType.js";
 
+// Entirely fictional logistics plan; only the mixed-cadence relationship models the regression.
 export const prepaidPlan = (): Plan => ({
   id: "prepaid_plan",
-  key: "prepaid_200k",
-  name: "Six-month prepaid plan",
-  version: 2,
+  key: "orbital_dispatch",
+  name: "Orbital Dispatch",
+  version: 1,
   status: "draft",
   currency: "USD",
   billingCadence: "P1M",
@@ -12,13 +13,13 @@ export const prepaidPlan = (): Plan => ({
   phases: [
     {
       key: "prepaid",
-      name: "6 month pre-payment",
+      name: "Quarterly access",
       duration: null,
       rateCards: [
         ...(
           [
-            ["jobs", "Jobs", 200000],
-            ["api_requests", "API Requests", 100000],
+            ["parcels", "Parcels", 7500],
+            ["tracking_events", "Tracking Events", 25000],
           ] as const
         ).map(([key, name, quota]): RateCard => ({
           key,
@@ -36,7 +37,7 @@ export const prepaidPlan = (): Plan => ({
             usagePeriod: "P1M",
           },
         })),
-        ...["expired_jobs_api", "modified_jobs_api"].map((key): RateCard => ({
+        ...["priority_dispatch", "live_tracking"].map((key): RateCard => ({
           key,
           name: key,
           featureKey: key,
@@ -47,10 +48,10 @@ export const prepaidPlan = (): Plan => ({
         })),
         {
           key: "subscription_fee",
-          name: "Subscription Fee",
+          name: "Dispatch access",
           type: "flat_fee",
-          billingCadence: "P6M",
-          price: { type: "flat", amount: "1800", paymentTerm: "in_advance" },
+          billingCadence: "P3M",
+          price: { type: "flat", amount: "720", paymentTerm: "in_advance" },
         },
       ],
     },

@@ -448,14 +448,14 @@ describe("SubscriptionPlanDetails", () => {
   });
 });
 
-it("shows a private six-month prepaid subscription with monthly quota resets", () => {
+it("shows a private quarterly prepaid subscription with monthly quota resets", () => {
   const subscription = makeSubscription(prepaidPlan());
   const { container } = render(
     <SubscriptionPlanDetails subscription={subscription} />,
   );
-  expect(screen.getByText("$1,800")).toBeInTheDocument();
-  expect(screen.getByText("/6 months")).toBeInTheDocument();
-  expect(screen.getByText(/200,000/)).toBeInTheDocument();
-  expect(screen.getByText(/100,000/)).toBeInTheDocument();
-  expect(container.textContent).not.toMatch(/\$1,800\s*\/month/);
+  expect(screen.getByText("$720")).toBeInTheDocument();
+  expect(screen.getByText("/3 months")).toBeInTheDocument();
+  expect(screen.getByText(/7,500/)).toBeInTheDocument();
+  expect(screen.getByText(/25,000/)).toBeInTheDocument();
+  expect(container.textContent).not.toMatch(/\$720\s*\/month/);
 });
