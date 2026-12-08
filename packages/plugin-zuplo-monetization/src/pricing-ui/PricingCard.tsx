@@ -8,6 +8,7 @@ import { isCustomPlan } from "../utils/isCustomPlan.js";
 import { cn } from "./cn.js";
 import { PlanEntitlements } from "./PlanEntitlements.js";
 import { PlanPriceSchedule } from "./PlanPriceSchedule.js";
+import { RecurringPrices } from "./RecurringPrices.js";
 
 export type PricingCardProps = {
   plan: Plan;
@@ -86,6 +87,13 @@ export const PricingCard = ({
               <span className="text-3xl font-bold text-card-foreground">
                 Free
               </span>
+            ) : priceLabel.rates ? (
+              <RecurringPrices
+                rates={priceLabel.rates}
+                currency={plan.currency}
+                amountClassName="text-3xl font-bold text-card-foreground"
+                cadenceClassName="text-muted-foreground text-sm"
+              />
             ) : (
               <>
                 <span className="text-3xl font-bold text-card-foreground">

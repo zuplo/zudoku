@@ -3,6 +3,7 @@ import type { PlanPriceLabel } from "../utils/formatPlanPrice.js";
 import { formatPrice } from "../utils/formatPrice.js";
 import type { PlanPriceScheduleRow } from "../utils/getPlanPriceSchedule.js";
 import { cn } from "./cn.js";
+import { RecurringPrices } from "./RecurringPrices.js";
 
 const RowPrice = ({
   price,
@@ -18,11 +19,21 @@ const RowPrice = ({
   if (price.type === "priced") {
     return (
       <span className={cn("font-semibold text-card-foreground", className)}>
-        {formatPrice(price.amount, currency)}
-        {billingCadence && (
-          <span className="text-muted-foreground font-normal text-sm">
-            /{formatDuration(billingCadence)}
-          </span>
+        {price.rates ? (
+          <RecurringPrices
+            rates={price.rates}
+            currency={currency}
+            cadenceClassName="text-muted-foreground font-normal text-sm"
+          />
+        ) : (
+          <>
+            {formatPrice(price.amount, currency)}
+            {billingCadence && (
+              <span className="text-muted-foreground font-normal text-sm">
+                /{formatDuration(billingCadence)}
+              </span>
+            )}
+          </>
         )}
       </span>
     );
@@ -56,7 +67,7 @@ export const PlanPriceSchedule = ({
 }: {
   schedule: PlanPriceScheduleRow[];
   currency?: string;
-  /** Render each priced row with the `/cadence` suffix (the plan's billing cadence). */
+  /** Fallback suffix; rows with explicit rates render each fee in its own cadence. */
   billingCadence?: string;
   size?: "sm" | "lg";
   className?: string;
