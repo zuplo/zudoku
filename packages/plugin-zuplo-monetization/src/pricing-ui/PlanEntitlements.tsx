@@ -17,6 +17,16 @@ const priceLabelText = (
 ): string => {
   if (label.type === "payg") return label.main;
   if (label.type === "free") return "Free";
+  if (label.rates) {
+    return label.rates
+      .map((rate) => {
+        const amount = formatPrice(rate.amount, currency);
+        return rate.billingCadence
+          ? `${amount}/${formatDuration(rate.billingCadence)}`
+          : amount;
+      })
+      .join(" + ");
+  }
   const amount = formatPrice(label.amount, currency);
   return billingCadence
     ? `${amount}/${formatDuration(billingCadence)}`
@@ -48,7 +58,11 @@ export const PlanPhaseHeader = ({
     <span className="text-muted-foreground font-normal">
       {" "}
       &middot;{" "}
-      {priceLabelText(getPhasePriceLabel(phase), currency, billingCadence)}
+      {priceLabelText(
+        getPhasePriceLabel(phase, billingCadence),
+        currency,
+        billingCadence,
+      )}
     </span>
   </div>
 );

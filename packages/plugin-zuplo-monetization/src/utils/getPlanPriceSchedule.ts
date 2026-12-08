@@ -14,8 +14,14 @@ export type PlanPriceScheduleRow = {
 
 const samePriceLabel = (a: PlanPriceLabel, b: PlanPriceLabel): boolean => {
   if (a.type !== b.type) return false;
-  // `free` / `payg` carry no variable data; only `priced` needs an amount compare.
-  return a.type !== "priced" || b.type !== "priced" || a.amount === b.amount;
+  // `free` / `payg` carry no variable data. Priced phases must match both
+  // amounts and service cadences before their schedule can be collapsed.
+  return (
+    a.type !== "priced" ||
+    b.type !== "priced" ||
+    (a.amount === b.amount &&
+      JSON.stringify(a.rates ?? []) === JSON.stringify(b.rates ?? []))
+  );
 };
 
 const rowLabel = (phase: PlanPhase, index: number, lastIndex: number) => {
@@ -44,7 +50,9 @@ export const getPlanPriceSchedule = (
   const phases = plan.phases ?? [];
   if (phases.length <= 1) return undefined;
 
-  const prices = phases.map(getPhasePriceLabel);
+  const prices = phases.map((phase) =>
+    getPhasePriceLabel(phase, plan.billingCadence),
+  );
   if (prices.every((price) => samePriceLabel(price, prices[0]))) {
     return undefined;
   }

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { prepaidPlan } from "../../test-fixtures/prepaidPlan.js";
 import type { Plan, PlanPhase, RateCard } from "../../types/PlanType.js";
 import type {
   Subscription,
@@ -445,4 +446,16 @@ describe("SubscriptionPlanDetails", () => {
       .parentElement as HTMLElement;
     expect(within(upcoming).getByText("$750")).toBeInTheDocument();
   });
+});
+
+it("shows a private six-month prepaid subscription with monthly quota resets", () => {
+  const subscription = makeSubscription(prepaidPlan());
+  const { container } = render(
+    <SubscriptionPlanDetails subscription={subscription} />,
+  );
+  expect(screen.getByText("$1,800")).toBeInTheDocument();
+  expect(screen.getByText("/6 months")).toBeInTheDocument();
+  expect(screen.getByText(/200,000/)).toBeInTheDocument();
+  expect(screen.getByText(/100,000/)).toBeInTheDocument();
+  expect(container.textContent).not.toMatch(/\$1,800\s*\/month/);
 });

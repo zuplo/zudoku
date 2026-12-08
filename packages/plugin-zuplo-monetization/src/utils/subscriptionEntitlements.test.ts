@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { prepaidPlan } from "../test-fixtures/prepaidPlan.js";
 import type { Item, Subscription } from "../types/SubscriptionType.js";
 import { getPlanPriceSchedule } from "./getPlanPriceSchedule.js";
 import {
@@ -306,7 +307,11 @@ describe("getSubscriptionPlanView", () => {
       { units: { api_requests: "request" } },
     );
 
-    expect(view.priceLabel).toEqual({ type: "priced", amount: 2.99 });
+    expect(view.priceLabel).toEqual({
+      type: "priced",
+      amount: 2.99,
+      rates: [{ amount: 2.99, billingCadence: "PT1H" }],
+    });
     expect(view.entitlements.quotas).toEqual([
       expect.objectContaining({ limit: 10, period: "hour" }),
     ]);
@@ -708,5 +713,48 @@ describe("hasSubscriptionEntitlements", () => {
         getSubscriptionPlanView(makeSubscription({ planPhases: [] })),
       ),
     ).toBe(false);
+  });
+});
+
+describe("mixed-cadence subscription prices", () => {
+  it("uses the six-month service period from actual provisioned items", () => {
+    const input = makeSubscription({
+      items: [{ ...feeItem("1800"), billingCadence: "P6M" }],
+    });
+    const view = getSubscriptionPlanView(input);
+    expect(view.billingCadence).toBe("P1M");
+    expect(view.priceLabel).toEqual({
+      type: "priced",
+      amount: 1800,
+      rates: [{ amount: 1800, billingCadence: "P6M" }],
+    });
+    expect(getSubscriptionPhaseViews(input)[0].priceLabel).toEqual(
+      view.priceLabel,
+    );
+  });
+  it("retains six-month fees and monthly quotas in the catalog fallback", () => {
+    const input = makeSubscription({});
+    input.plan = prepaidPlan();
+    const view = getSubscriptionPlanView(input);
+    expect(view.usingItems).toBe(false);
+    expect(view.priceLabel).toEqual({
+      type: "priced",
+      amount: 1800,
+      rates: [{ amount: 1800, billingCadence: "P6M" }],
+    });
+    expect(
+      view.fallbackPhases[0].rateCards[0].entitlementTemplate,
+    ).toMatchObject({ usagePeriod: "P1M", issueAfterReset: 200000 });
+  });
+  it("uses the subscription billing cadence when it differs from an embedded catalog snapshot", () => {
+    const input = makeSubscription({});
+    input.plan = prepaidPlan();
+    input.plan.billingCadence = "P6M";
+    // The catalog says six-month billing, but this subscription retains monthly billing.
+    expect(getSubscriptionPlanView(input).priceLabel).toEqual({
+      type: "priced",
+      amount: 1800,
+      rates: [{ amount: 1800, billingCadence: "P6M" }],
+    });
   });
 });

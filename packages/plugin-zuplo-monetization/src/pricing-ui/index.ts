@@ -56,6 +56,8 @@ export type {
   ValidationError,
 } from "../types/PlanType.js";
 
+export type { RecurringPriceRate } from "../utils/getRecurringFlatFeePrice.js";
+
 // Pure utilities used to build / format pricing data
 export { categorizeRateCards } from "../utils/categorizeRateCards.js";
 export {

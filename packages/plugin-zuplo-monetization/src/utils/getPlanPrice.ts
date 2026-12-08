@@ -16,15 +16,15 @@ export const sumFlatFeeAmounts = (rateCards: RateCard[]): number => {
 
 /**
  * The plan's headline recurring price: the sum of every recurring `flat_fee`
- * rate-card amount on the plan's steady-state (last) phase, expressed in the
- * plan's own `billingCadence`. One-time fees (`flat_fee` with
+ * rate-card amount on the plan's steady-state (last) phase. This legacy numeric
+ * total has no cadence information. One-time fees (`flat_fee` with
  * `billingCadence: null`, e.g. a setup fee) are excluded.
  *
  * This is derived entirely from the plan's rate cards. It deliberately does
  * NOT read any server-provided `monthlyPrice` / `yearlyPrice` and performs no
- * cadence conversion, so it stays correct for any billing cadence — hourly
- * (`PT1H`), weekly, monthly, yearly, etc. Callers pair the returned amount
- * with `formatDuration(plan.billingCadence)` to render e.g. `$2.99/hour`.
+ * cadence conversion. For display, use `formatPlanPrice` and its optional
+ * `rates` instead: fees with different service cadences cannot be shown as
+ * a single amount in the plan's billing cadence.
  *
  * Returns `0` when there are no phases or no recurring flat fee, which callers
  * render as "Free" (or "Pay as you go" when the plan bills on usage — see

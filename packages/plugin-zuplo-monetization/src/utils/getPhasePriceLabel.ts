@@ -3,7 +3,7 @@ import {
   isPricedUsageRateCard,
   type PlanPriceLabel,
 } from "./formatPlanPrice.js";
-import { sumFlatFeeAmounts } from "./getPlanPrice.js";
+import { getRecurringFlatFeePrice } from "./getRecurringFlatFeePrice.js";
 
 /**
  * Headline price for a SINGLE phase, derived only from that phase's own rate
@@ -14,13 +14,19 @@ import { sumFlatFeeAmounts } from "./getPlanPrice.js";
  * Like {@link getPlanPrice}, one-time fees (`flat_fee` with
  * `billingCadence: null`) and `price: null` rate cards contribute nothing —
  * an intro phase whose fees all have `price: null` derives as `free`.
+ * Pass the plan/subscription cadence to retain each fee's own period when
+ * it differs from the billing cycle.
  */
-export const getPhasePriceLabel = (phase: PlanPhase): PlanPriceLabel => {
+export const getPhasePriceLabel = (
+  phase: PlanPhase,
+  billingCadence?: string,
+): PlanPriceLabel => {
   const rateCards = phase.rateCards ?? [];
-  const amount = sumFlatFeeAmounts(rateCards);
+  const price = getRecurringFlatFeePrice(rateCards, billingCadence);
+  const { amount } = price;
 
   if (amount > 0) {
-    return { type: "priced", amount };
+    return { type: "priced", ...price };
   }
 
   if (rateCards.some(isPricedUsageRateCard)) {
