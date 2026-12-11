@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   generatePath,
-  Navigate,
   redirect,
   type RouteObject,
   useLocation,
   useParams,
 } from "react-router";
+import { Redirect } from "../../../components/Redirect.js";
 import { joinUrl } from "../../../util/joinUrl.js";
 import type { GraphQLClient } from "../client/GraphQLClient.js";
 import { useCreateQuery } from "../client/useCreateQuery.js";
@@ -84,7 +84,7 @@ const NonTagPagesOperationList = ({
 
   if (!currentTag && firstTag?.slug) {
     return (
-      <Navigate
+      <Redirect
         to={{
           pathname: generatePath(path, { tag: firstTag.slug }),
           search: location.search,

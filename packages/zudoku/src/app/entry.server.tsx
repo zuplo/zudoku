@@ -19,7 +19,10 @@ import { createSessionHandler } from "../lib/authentication/session-handler.js";
 import { cachedVerifyAccessToken } from "../lib/authentication/verify-cache.js";
 import { BootstrapStatic } from "../lib/components/Bootstrap.js";
 import { NO_DEHYDRATE } from "../lib/components/cache.js";
-import type { SSRAuthState } from "../lib/components/context/RenderContext.js";
+import type {
+  RenderContextValue,
+  SSRAuthState,
+} from "../lib/components/context/RenderContext.js";
 import { ServerError } from "../lib/errors/ServerError.js";
 import { buildManifest } from "../lib/manifest.js";
 import { highlighterPromise } from "../lib/shiki.js";
@@ -163,7 +166,7 @@ export const handleRequest = async ({
 
   const router = createStaticRouter(dataRoutes, context);
   const head = createHead();
-  const renderContext = {
+  const renderContext: RenderContextValue = {
     status: 200,
     bypassProtection: bypassProtection ?? false,
     ssrAuth,
@@ -195,6 +198,16 @@ export const handleRequest = async ({
     });
 
     await reactStream.allReady;
+
+    // A component rendered `<Redirect>`: `<Navigate>` can't run in a static
+    // router, so answer with a real redirect instead of the rendered page.
+    if (renderContext.redirect) {
+      await reactStream.cancel();
+      return new Response(null, {
+        status: renderContext.redirect.status,
+        headers: { Location: renderContext.redirect.location },
+      });
+    }
 
     const finalStatus =
       renderContext.status !== 200 ? renderContext.status : status;
