@@ -9,7 +9,7 @@
     "check:links": "lychee --config ./lychee.toml --remap \"https://zudoku.dev file://$PWD/dist\" --fallback-extensions html --root-dir $PWD/dist --include-fragments ./dist"
   },
   "dependencies": {
-    "@joshwooding/vite-plugin-react-docgen-typescript": "^0.7.0",
+    "@joshwooding/vite-plugin-react-docgen-typescript": "^0.9.1",
     "mermaid": "^11.17.2",
     "motion": "12.43.0",
     "react": "catalog:",
@@ -22,7 +22,7 @@
     "@types/unist": "^3.0.3",
     "mdast-util-directive": "^3.1.0",
     "unified": "^11.0.5",
-    "unist-util-visit": "5.1.0",
+    "unist-util-visit": "5.2.0",
     "zudoku": "workspace:*"
   }
 }
