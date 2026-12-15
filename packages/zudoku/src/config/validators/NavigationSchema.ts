@@ -8,6 +8,7 @@ import { mdxFromMarkdown } from "mdast-util-mdx";
 import type { MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { mdxjs } from "micromark-extension-mdxjs";
 import type { SortableType } from "../../lib/navigation/applyRules.js";
+import { joinUrl } from "../../lib/util/joinUrl.js";
 import { readFrontmatter } from "../../lib/util/readFrontmatter.js";
 import type { ConfigWithMeta } from "../loader.js";
 import type {
@@ -53,7 +54,7 @@ export type NavigationLink = ReplaceFields<InputNavigationLink, ResolvedIcon>;
 
 export type NavigationCategoryLinkDoc = ReplaceFields<
   FinalNavigationCategoryLinkDoc,
-  { label: string; path: string } & ResolvedIcon
+  { label: string; categoryLabel?: string; path: string } & ResolvedIcon
 >;
 
 export type NavigationCategoryLinkLink = {
@@ -269,30 +270,40 @@ export class NavigationResolver {
 
   private async resolveLink(
     file: string,
+    categoryLabel?: string,
   ): Promise<NavigationCategoryLinkDoc | undefined> {
-    const doc = await this.resolveDoc(file);
+    const doc = await this.resolveDoc(file, categoryLabel);
 
     return doc
-      ? { type: "doc", file, label: doc.label, icon: doc.icon, path: doc.path }
+      ? {
+          type: "doc",
+          file,
+          label: doc.label,
+          categoryLabel,
+          icon: doc.icon,
+          path: doc.path,
+        }
       : undefined;
   }
 
   private async resolveItemCategoryLinkDoc(
     item: string | InputNavigationCategoryLinkDoc,
+    categoryLabel?: string,
   ): Promise<NavigationCategoryLink | undefined> {
     if (typeof item === "string") {
-      return this.resolveLink(item);
+      return this.resolveLink(item, categoryLabel);
     }
 
     if (item.type === "link") {
       return { type: "link", to: item.to, label: item.label };
     }
 
-    const doc = await this.resolveDoc(item.file);
+    const doc = await this.resolveDoc(item.file, categoryLabel);
     return doc
       ? {
           ...item,
           label: doc.label,
+          categoryLabel,
           icon: doc.icon,
           path: item.path ?? doc.path,
         }
@@ -342,14 +353,34 @@ export class NavigationResolver {
         ).filter(isNavigationItem);
 
         const resolvedLink = categoryItem.link
-          ? await this.resolveItemCategoryLinkDoc(categoryItem.link)
+          ? await this.resolveItemCategoryLinkDoc(
+              categoryItem.link,
+              categoryLabel,
+            )
           : undefined;
+
+        // A category link page gets the parent category's label. If the same
+        // page is also listed as an item of this category, it keeps this
+        // category's label like the item does, so the heading is the same
+        // whichever of the two entries is matched.
+        const isLinkAlsoItem =
+          resolvedLink?.type === "doc" &&
+          items.some(
+            (subItem) =>
+              subItem.type === "doc" &&
+              joinUrl(subItem.path) === joinUrl(resolvedLink.path),
+          );
+
+        const link =
+          isLinkAlsoItem && resolvedLink?.type === "doc"
+            ? { ...resolvedLink, categoryLabel: categoryItem.label }
+            : resolvedLink;
 
         // Filter out empty categories (no items and no link) in production
         if (
           process.env.NODE_ENV !== "development" &&
           items.length === 0 &&
-          !resolvedLink
+          !link
         ) {
           return undefined;
         }
@@ -357,7 +388,7 @@ export class NavigationResolver {
         return {
           ...categoryItem,
           items,
-          link: resolvedLink,
+          link,
         };
       }
     }

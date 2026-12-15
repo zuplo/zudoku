@@ -144,6 +144,13 @@ export const useCurrentItem = () => {
     if (item.type === "doc" && joinUrl(item.path) === pathname) {
       return item;
     }
+    if (
+      item.type === "category" &&
+      item.link?.type === "doc" &&
+      joinUrl(item.link.path) === pathname
+    ) {
+      return item.link;
+    }
   });
 };
 
