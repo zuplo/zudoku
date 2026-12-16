@@ -95,6 +95,45 @@ describe("useCurrentItem", () => {
     expect(item?.categoryLabel).toBeUndefined();
   });
 
+  it("prefers a doc entry over a category link to the same page", () => {
+    const ordersLink = {
+      type: "doc",
+      file: "product/orders",
+      label: "Orders",
+      path: "product/orders",
+      categoryLabel: "Product",
+    } as const;
+    const ordersDoc = (categoryLabel: string) =>
+      ({ ...ordersLink, categoryLabel }) as const;
+    const withOrders = (items: NavigationItem[]): NavigationItem[] => [
+      {
+        type: "category",
+        label: "Product",
+        items: [{ type: "category", label: "Orders", link: ordersLink, items }],
+      },
+    ];
+
+    // Listed directly under the category it is the link of.
+    expect(
+      currentItemAt(withOrders([ordersDoc("Orders")]), "/product/orders")
+        ?.categoryLabel,
+    ).toBe("Orders");
+
+    // Listed deeper below the category it is the link of.
+    expect(
+      currentItemAt(
+        withOrders([
+          {
+            type: "category",
+            label: "Overview",
+            items: [ordersDoc("Overview")],
+          },
+        ]),
+        "/product/orders",
+      )?.categoryLabel,
+    ).toBe("Overview");
+  });
+
   it("returns undefined for unknown paths", () => {
     expect(currentItemAt(navigation, "/nope")).toBeUndefined();
   });

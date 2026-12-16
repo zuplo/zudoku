@@ -133,7 +133,7 @@ describe("NavigationResolver category labels", () => {
     expect(link.categoryLabel).toBeUndefined();
   });
 
-  it("uses the same label when the link is also an item of its category", async () => {
+  it("keeps separate labels when the link is also an item of its category", async () => {
     const [product] = await resolve([
       {
         type: "category",
@@ -159,6 +159,6 @@ describe("NavigationResolver category labels", () => {
       path: "product/orders",
       categoryLabel: "Orders",
     });
-    expect(link.categoryLabel).toBe("Orders");
+    expect(link.categoryLabel).toBe("Product");
   });
 });

@@ -8,7 +8,6 @@ import { mdxFromMarkdown } from "mdast-util-mdx";
 import type { MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { mdxjs } from "micromark-extension-mdxjs";
 import type { SortableType } from "../../lib/navigation/applyRules.js";
-import { joinUrl } from "../../lib/util/joinUrl.js";
 import { readFrontmatter } from "../../lib/util/readFrontmatter.js";
 import type { ConfigWithMeta } from "../loader.js";
 import type {
@@ -359,28 +358,11 @@ export class NavigationResolver {
             )
           : undefined;
 
-        // A category link page gets the parent category's label. If the same
-        // page is also listed as an item of this category, it keeps this
-        // category's label like the item does, so the heading is the same
-        // whichever of the two entries is matched.
-        const isLinkAlsoItem =
-          resolvedLink?.type === "doc" &&
-          items.some(
-            (subItem) =>
-              subItem.type === "doc" &&
-              joinUrl(subItem.path) === joinUrl(resolvedLink.path),
-          );
-
-        const link =
-          isLinkAlsoItem && resolvedLink?.type === "doc"
-            ? { ...resolvedLink, categoryLabel: categoryItem.label }
-            : resolvedLink;
-
         // Filter out empty categories (no items and no link) in production
         if (
           process.env.NODE_ENV !== "development" &&
           items.length === 0 &&
-          !link
+          !resolvedLink
         ) {
           return undefined;
         }
@@ -388,7 +370,7 @@ export class NavigationResolver {
         return {
           ...categoryItem,
           items,
-          link,
+          link: resolvedLink,
         };
       }
     }
