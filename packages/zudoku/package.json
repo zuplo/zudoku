@@ -234,7 +234,7 @@
     "@types/yargs": "17.0.35",
     "@typescript/native-preview": "catalog:",
     "@vitest/coverage-v8": "4.1.11",
-    "firebase": "12.19.0",
+    "firebase": "13.4.0",
     "happy-dom": "catalog:",
     "mermaid": "11.17.2",
     "oxc-parser": "^0.155.0",
@@ -247,7 +247,7 @@
     "@azure/msal-browser": "^4.13.0",
     "@sentry/react": "^10.0.0",
     "@supabase/supabase-js": "^2.49.4",
-    "firebase": "^12.6.0",
+    "firebase": "^12.6.0 || ^13.0.0",
     "mermaid": "^11.0.0",
     "react": ">=19.2.7",
     "react-dom": ">=19.2.7"
