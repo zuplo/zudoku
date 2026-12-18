@@ -954,8 +954,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       shiki:
         specifier: 4.6.1
         version: 4.6.1
@@ -12425,7 +12425,7 @@ snapshots:
       ejs: 5.0.1
       minimatch: 11.0.8
       nx: 24.1.1(typescript@6.0.3)
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.9.1
       yargs-parser: 21.1.1
 
@@ -12456,7 +12456,7 @@ snapshots:
       npm-run-path: 4.0.1
       picocolors: 1.1.1
       picomatch: 4.0.7
-      semver: 7.8.5
+      semver: 7.8.6
       source-map-support: 0.5.21
       tinyglobby: 0.2.17
       tslib: 2.9.1
@@ -12528,7 +12528,7 @@ snapshots:
       '@nx/devkit': 24.1.1(nx@24.1.1(typescript@6.0.3))
       '@nx/js': 24.1.1(@babel/traverse@7.29.17)(nx@24.1.1(typescript@6.0.3))(typescript@6.0.3)
       '@phenomnomnominal/tsquery': 6.2.0(typescript@6.0.3)
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.9.1
     optionalDependencies:
       typescript: 6.0.3
@@ -12571,7 +12571,7 @@ snapshots:
       chalk: 4.1.2
       nx: 24.1.1(typescript@6.0.3)
       picomatch: 4.0.7
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.9.1
       yargs-parser: 21.1.1
     transitivePeerDependencies:
@@ -16462,7 +16462,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   map-cache@0.2.2: {}
 
@@ -18157,7 +18157,7 @@ snapshots:
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
-      semver: 7.8.5
+      semver: 7.8.6
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.35.5
       '@img/sharp-darwin-x64': 0.35.5
