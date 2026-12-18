@@ -17,9 +17,15 @@ export const getProcessors = async (rootDir: string): Promise<Processor[]> => {
   return [
     enrichWithZuploData({ policiesConfig }),
     enrichWithZuploMcpServerData({ rootDir }),
-    ({ schema }: ProcessorArg) => {
+    ({ schema, options }: ProcessorArg) => {
       const url = ZuploEnv.serverUrl;
-      if (!url || process.env.ZUPLO_PUBLIC_DISABLE_INJECT_ENDPOINT)
+      // `ZUPLO_PUBLIC_DISABLE_INJECT_ENDPOINT` predates the `servers` option
+      // and keeps working for projects that set it. It isn't documented.
+      if (
+        !url ||
+        options?.servers === "document" ||
+        process.env.ZUPLO_PUBLIC_DISABLE_INJECT_ENDPOINT
+      )
         return schema;
       return { ...schema, servers: [{ url }] };
     },
