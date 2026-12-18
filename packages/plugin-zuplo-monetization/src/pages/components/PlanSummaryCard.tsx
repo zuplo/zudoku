@@ -25,8 +25,8 @@ import { getPlanPriceSchedule } from "../../utils/getPlanPriceSchedule.js";
  * single right-column price.
  *
  * The price is derived from the plan's rate cards via {@link formatPlanPrice}
- * and rendered in the plan's own billing cadence, so it stays correct for any
- * cadence (e.g. `$2.99/hour`).
+ * and rendered in each recurring fee's service cadence. The plan billing
+ * cadence is a separate schedule and does not redefine the fee amount.
  *
  * Pass `collapsibleDetails` to hide the "What's included" section behind a
  * collapsed-by-default toggle — used on the plan-change confirmation page where
@@ -67,9 +67,14 @@ export const PlanSummaryCard = ({
         : `+ ${formatMinorCurrencyAmount(taxAmount, plan.currency)} ${taxLabel}`}
     </div>
   );
+  const hasSeparateRates =
+    (priceLabel.type === "priced" && !!priceLabel.rates) ||
+    schedule?.some((row) => row.price.type === "priced" && !!row.price.rates);
   const billedLine = billingCycle && (
     <div className="text-sm text-muted-foreground font-normal">
-      Billed {formatBillingCycle(billingCycle)}
+      {hasSeparateRates
+        ? `Plan billing cadence: ${billingCycle}`
+        : `Billed ${formatBillingCycle(billingCycle)}`}
     </div>
   );
 

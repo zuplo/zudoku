@@ -1,6 +1,7 @@
 import { formatDuration } from "../utils/formatDuration.js";
 import type { PlanPriceLabel } from "../utils/formatPlanPrice.js";
 import { formatPrice } from "../utils/formatPrice.js";
+import { RecurringPrices } from "./RecurringPrices.js";
 
 /**
  * Headline price for a plan/subscription: `$X/cadence`, "Pay as you go", or
@@ -24,7 +25,7 @@ export const PlanPriceTag = ({
 }: {
   label: PlanPriceLabel;
   currency?: string;
-  /** Render the `/cadence` suffix (omit for prices shown without a cadence). */
+  /** Fallback suffix for legacy labels; explicit label rates keep their own cadences. */
   billingCadence?: string;
   description?: boolean;
   size?: "inline" | "lg";
@@ -38,11 +39,21 @@ export const PlanPriceTag = ({
           isLg ? "text-2xl font-bold" : "text-primary font-medium text-lg"
         }
       >
-        {formatPrice(label.amount, currency)}
-        {billingCadence && (
-          <span className="text-muted-foreground font-normal">
-            /{formatDuration(billingCadence)}
-          </span>
+        {label.rates ? (
+          <RecurringPrices
+            rates={label.rates}
+            currency={currency}
+            cadenceClassName="text-muted-foreground font-normal"
+          />
+        ) : (
+          <>
+            {formatPrice(label.amount, currency)}
+            {billingCadence && (
+              <span className="text-muted-foreground font-normal">
+                /{formatDuration(billingCadence)}
+              </span>
+            )}
+          </>
         )}
       </span>
     );

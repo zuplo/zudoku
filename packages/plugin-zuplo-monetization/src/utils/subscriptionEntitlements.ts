@@ -198,7 +198,7 @@ export const getSubscriptionPlanView = (
   }
 
   return {
-    priceLabel: formatPlanPrice(plan),
+    priceLabel: formatPlanPrice({ ...plan, billingCadence }),
     entitlements: { quotas: [], features: [] },
     fallbackPhases: plan.phases ?? [],
     usingItems: false,

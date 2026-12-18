@@ -53,6 +53,7 @@ minimumReleaseAgeExclude:
 overrides:
   "@grpc/grpc-js": ">=1.9.16 <2"
   ws: ">=8.20.1 <9"
+  websocket-driver: ">=0.8.3 <1"
 
 patchedDependencies:
   decode-named-character-reference@1.2.0: patches/decode-named-character-reference@1.2.0.patch

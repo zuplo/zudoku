@@ -382,19 +382,16 @@ describe("PricingPage", () => {
     expect(screen.queryByText(/\/year/)).not.toBeInTheDocument();
   });
 
-  it("Shows billing interval from plan.billingCadence", () => {
-    mockPricingData.items = [
-      {
-        ...makePlan("1", "starter", "Starter"),
-        billingCadence: "P1W",
-      },
-    ];
+  it("Shows the fee interval when it differs from the plan billing cadence", () => {
+    const plan = makePlan("1", "starter", "Starter");
+    plan.phases[0].rateCards[0].billingCadence = "P6M";
+    mockPricingData.items = [plan];
     mockSubscriptionData.items = [];
 
     renderWithConfig();
 
-    expect(screen.getByText("/week")).toBeInTheDocument();
-    expect(screen.queryByText("/mo")).not.toBeInTheDocument();
+    expect(screen.getByText("/6 months")).toBeInTheDocument();
+    expect(screen.queryByText("/month")).not.toBeInTheDocument();
   });
 
   it("Does not show 'Most Popular' badge when plan.metadata.zuplo_most_popular is not 'true' or missing", () => {
