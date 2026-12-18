@@ -95,6 +95,7 @@ const ApiOptionsSchema = z
     disableSidecar: z.boolean(),
     disableRequestBox: z.boolean(),
     showVersionSelect: z.enum(["always", "if-available", "hide"]),
+    servers: z.enum(["gateway", "document"]),
     expandAllTags: z.boolean(),
     showInfoPage: z.boolean(),
     disableSecurity: z.boolean(),
