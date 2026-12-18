@@ -603,6 +603,59 @@ describe("OpenIDAuthenticationProvider emailVerified", () => {
     });
   });
 
+  describe("signOut", () => {
+    const captureLogoutUrl = async (idToken?: string) => {
+      vi.mocked(oauth.processDiscoveryResponse).mockResolvedValue({
+        ...AUTH_SERVER,
+        end_session_endpoint: "https://issuer.example.com/logout",
+      });
+      useAuthState.setState({
+        providerData: {
+          type: "openid",
+          accessToken: OPAQUE_ACCESS_TOKEN,
+          idToken,
+          expiresOn: new Date(Date.now() + 3600_000),
+          tokenType: "bearer",
+          claims: undefined,
+        } satisfies OpenIdProviderData,
+      });
+
+      let captured: URL | undefined;
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: {
+          origin: "http://localhost",
+          set href(value: string) {
+            captured = new URL(value);
+          },
+        },
+      });
+      await createProvider().signOut({ navigate: vi.fn() as never });
+      if (!captured) throw new Error("logout URL not captured");
+      return captured;
+    };
+
+    test("redirects to the end_session_endpoint with the ID token", async () => {
+      const url = await captureLogoutUrl("id-token");
+
+      expect(url.origin + url.pathname).toBe(
+        "https://issuer.example.com/logout",
+      );
+      expect(url.searchParams.get("id_token_hint")).toBe("id-token");
+      expect(url.searchParams.get("client_id")).toBe("test-client");
+      expect(url.searchParams.get("post_logout_redirect_uri")).toBe(
+        "http://localhost/oauth/logout-callback",
+      );
+    });
+
+    test("identifies the client by client_id without an ID token", async () => {
+      const url = await captureLogoutUrl();
+
+      expect(url.searchParams.has("id_token_hint")).toBe(false);
+      expect(url.searchParams.get("client_id")).toBe("test-client");
+    });
+  });
+
   describe("allowInsecureRequests", () => {
     beforeEach(() => {
       Object.defineProperty(window, "location", {
