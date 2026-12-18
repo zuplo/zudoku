@@ -39,10 +39,15 @@ import { invalidate as invalidateNavigation } from "./plugin-navigation.js";
 
 const PROCESSED_STORE_SUBPATH = "node_modules/.zudoku/processed";
 
+// Processors read `defaults.apis` (layered under each API's `options`), so a
+// change there has to reprocess too.
 export const schemaConfigurationChanged = (
-  current: Pick<ConfigWithMeta, "apis" | "basePath">,
-  next: Pick<ConfigWithMeta, "apis" | "basePath">,
-) => current.basePath !== next.basePath || !deepEqual(current.apis, next.apis);
+  current: Pick<ConfigWithMeta, "apis" | "basePath" | "defaults">,
+  next: Pick<ConfigWithMeta, "apis" | "basePath" | "defaults">,
+) =>
+  current.basePath !== next.basePath ||
+  !deepEqual(current.apis, next.apis) ||
+  !deepEqual(current.defaults?.apis, next.defaults?.apis);
 
 // Emitted once per virtual module. Every API spreads it, so authored
 // `options` still override these and per-API keys stay next to the spread.

@@ -37,6 +37,15 @@ describe("schemaConfigurationChanged", () => {
     ).toBe(true);
   });
 
+  it("refreshes schemas when defaults.apis changes", () => {
+    expect(
+      schemaConfigurationChanged(
+        { apis, basePath: "/", defaults: { apis: { servers: "gateway" } } },
+        { apis, basePath: "/", defaults: { apis: { servers: "document" } } },
+      ),
+    ).toBe(true);
+  });
+
   it("does not refresh when schema inputs and basePath are unchanged", () => {
     expect(
       schemaConfigurationChanged(
