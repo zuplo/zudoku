@@ -13,6 +13,7 @@ import {
 } from "zudoku/ui/Card.js";
 import { Input } from "zudoku/ui/Input.js";
 import { Separator } from "zudoku/ui/Separator.js";
+import type { CaptchaConfig } from "../../../config/validators/ZudokuConfig.js";
 import {
   Form,
   FormControl,
@@ -24,6 +25,7 @@ import { cn } from "../../util/cn.js";
 import { redirectAfterAuth } from "../utils/redirectAfterAuth.js";
 import { getRelativeRedirectUrl } from "../utils/relativeRedirectUrl.js";
 import { AuthCard } from "./AuthCard.js";
+import { useCaptcha } from "./Captcha.js";
 import AppleIcon from "./icons/Apple.js";
 import FacebookIcon from "./icons/Facebook.js";
 import GithubIcon from "./icons/Github.js";
@@ -96,11 +98,13 @@ const EmailPasswordForm = ({
   onSubmit,
   submitLabel,
   isPending,
+  captcha,
 }: {
   form: ReturnType<typeof useForm<FormFields>>;
   onSubmit: (data: FormFields) => void;
   submitLabel: string;
   isPending: boolean;
+  captcha: ReturnType<typeof useCaptcha>;
 }) => {
   return (
     <Form {...form}>
@@ -126,7 +130,12 @@ const EmailPasswordForm = ({
           </FormControl>
           <FormMessage />
         </FormItem>
-        <ActionButton type="submit" isPending={isPending}>
+        {captcha.widget}
+        <ActionButton
+          type="submit"
+          isPending={isPending}
+          disabled={isPending || !captcha.isReady}
+        >
           {submitLabel}
         </ActionButton>
       </form>
@@ -141,13 +150,19 @@ export const ZudokuSignInUi = ({
   enableUsernamePassword,
   enableEmailLink,
   disableSignUp = false,
+  captcha: captchaConfig,
 }: {
   providers: string[];
   enableUsernamePassword: boolean;
   enableEmailLink?: boolean;
   disableSignUp?: boolean;
+  captcha?: CaptchaConfig;
   onOAuthSignIn: (providerId: string) => Promise<void>;
-  onUsernamePasswordSignIn: (email: string, password: string) => Promise<void>;
+  onUsernamePasswordSignIn: (
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) => Promise<void>;
 }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -169,12 +184,14 @@ export const ZudokuSignInUi = ({
     throw new Error(`Unsupported auth provider: ${providers.join(", ")}`);
   }
 
+  const captcha = useCaptcha(captchaConfig);
   const signInUsernameMutation = useMutation({
     mutationFn: ({ email, password }: FormFields) =>
-      onUsernamePasswordSignIn(email, password),
+      onUsernamePasswordSignIn(email, password, captcha.token),
     onSuccess: () => {
       void redirectAfterAuth(navigate, relativeRedirectTo);
     },
+    onSettled: captcha.reset,
   });
   const signInByProviderMutation = useMutation({
     mutationFn: ({ providerId }: { providerId: string }) =>
@@ -222,6 +239,7 @@ export const ZudokuSignInUi = ({
               }
               submitLabel="Sign in"
               isPending={pending}
+              captcha={captcha}
             />
             <Link
               to="/reset-password"
@@ -297,12 +315,18 @@ export const ZudokuSignUpUi = ({
   enableEmailLink,
   onOAuthSignUp,
   onUsernamePasswordSignUp,
+  captcha: captchaConfig,
 }: {
   providers: string[];
   enableUsernamePassword: boolean;
   enableEmailLink?: boolean;
+  captcha?: CaptchaConfig;
   onOAuthSignUp: (providerId: string) => Promise<void>;
-  onUsernamePasswordSignUp: (email: string, password: string) => Promise<void>;
+  onUsernamePasswordSignUp: (
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) => Promise<void>;
 }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -314,13 +338,15 @@ export const ZudokuSignUpUi = ({
     throw new Error("Invalid auth provider IDs");
   }
 
+  const captcha = useCaptcha(captchaConfig);
   const signUpUsernameMutation = useMutation({
     mutationFn: async ({ email, password }: FormFields) => {
-      await onUsernamePasswordSignUp(email, password);
+      await onUsernamePasswordSignUp(email, password, captcha.token);
     },
     onSuccess: () => {
       void redirectAfterAuth(navigate, relativeRedirectTo);
     },
+    onSettled: captcha.reset,
   });
 
   const signUpByProviderMutation = useMutation({
@@ -371,6 +397,7 @@ export const ZudokuSignUpUi = ({
             }
             submitLabel="Sign up"
             isPending={pending}
+            captcha={captcha}
           />
         )}
         {hasEmailMethod && providers.length > 0 && (
@@ -445,18 +472,22 @@ const ProviderSeparator = ({ providers }: { providers: AuthProviderId[] }) => {
 
 export const ZudokuPasswordResetUi = ({
   onPasswordReset,
+  captcha: captchaConfig,
 }: {
-  onPasswordReset: (email: string) => Promise<void>;
+  onPasswordReset: (email: string, captchaToken?: string) => Promise<void>;
+  captcha?: CaptchaConfig;
 }) => {
   const [isSubmitted, setIsSubmitted] = React.useState(false);
 
+  const captcha = useCaptcha(captchaConfig);
   const passwordResetMutation = useMutation({
     mutationFn: async ({ email }: { email: string }) => {
-      await onPasswordReset(email);
+      await onPasswordReset(email, captcha.token);
     },
     onSuccess: () => {
       setIsSubmitted(true);
     },
+    onSettled: captcha.reset,
   });
 
   const form = useForm<{ email: string }>({
@@ -518,9 +549,11 @@ export const ZudokuPasswordResetUi = ({
                   </FormControl>
                   <FormMessage />
                 </FormItem>
+                {captcha.widget}
                 <ActionButton
                   type="submit"
                   isPending={passwordResetMutation.isPending}
+                  disabled={passwordResetMutation.isPending || !captcha.isReady}
                 >
                   Reset password
                 </ActionButton>

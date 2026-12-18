@@ -476,6 +476,13 @@ const SignUpUrlValueSchema = z
     message: "signUp.url must be an absolute URL or a path starting with '/'",
   });
 const SignUpUrlSchema = z.object({ url: SignUpUrlValueSchema }).strict();
+
+const CaptchaConfigSchema = z.object({
+  provider: z.enum(["turnstile", "hcaptcha"]),
+  siteKey: z.string(),
+});
+
+export type CaptchaConfig = z.infer<typeof CaptchaConfigSchema>;
 const SignUpOpenIdSchema = z.union([
   SignUpUrlSchema,
   z
@@ -632,6 +639,7 @@ const AuthenticationSchema = z.discriminatedUnion("type", [
     redirectToAfterSignIn: z.string().optional(),
     redirectToAfterSignOut: z.string().optional(),
     signUp: SignUpUrlSchema.optional(),
+    captcha: CaptchaConfigSchema.optional(),
   }),
 ]);
 

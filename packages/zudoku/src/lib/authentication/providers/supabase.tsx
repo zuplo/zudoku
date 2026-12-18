@@ -173,12 +173,16 @@ class SupabaseAuthenticationProvider
       });
     }
 
-    const { error } = await this.client.auth.resend({
-      type: "signup",
-      email: user.email,
-    });
-    if (error) {
-      throw Error(getSupabaseErrorMessage(error), { cause: error });
+    // With captcha enabled, resending needs a token, so the user resends from
+    // the verification page where the widget is shown.
+    if (!this.config.captcha) {
+      const { error } = await this.client.auth.resend({
+        type: "signup",
+        email: user.email,
+      });
+      if (error) {
+        throw Error(getSupabaseErrorMessage(error), { cause: error });
+      }
     }
 
     void navigate(
@@ -191,11 +195,13 @@ class SupabaseAuthenticationProvider
   private onUsernamePasswordSignIn = async (
     email: string,
     password: string,
+    captchaToken?: string,
   ) => {
     useAuthState.setState({ isPending: true });
     const { data, error } = await this.client.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken },
     });
     useAuthState.setState({ isPending: false });
     if (error) {
@@ -212,6 +218,7 @@ class SupabaseAuthenticationProvider
   private onUsernamePasswordSignUp = async (
     email: string,
     password: string,
+    captchaToken?: string,
   ) => {
     useAuthState.setState({ isPending: true });
     const { data, error } = await this.client.auth.signUp({
@@ -223,6 +230,7 @@ class SupabaseAuthenticationProvider
           this.config.basePath,
           "/verify-email",
         ),
+        captchaToken,
       },
     });
     useAuthState.setState({ isPending: false });
@@ -290,13 +298,14 @@ class SupabaseAuthenticationProvider
     // Note: OAuth sign-in redirects the page, so isPending stays true
   };
 
-  private onPasswordReset = async (email: string) => {
+  private onPasswordReset = async (email: string, captchaToken?: string) => {
     const { error } = await this.client.auth.resetPasswordForEmail(email, {
       redirectTo: joinUrl(
         window.location.origin,
         this.config.basePath,
         "/update-password",
       ),
+      captchaToken,
     });
     if (error) {
       throw Error(getSupabaseErrorMessage(error), { cause: error });
@@ -310,7 +319,7 @@ class SupabaseAuthenticationProvider
     }
   };
 
-  private onResendVerification = async () => {
+  private onResendVerification = async (captchaToken?: string) => {
     const {
       data: { user },
     } = await this.client.auth.getUser();
@@ -322,6 +331,7 @@ class SupabaseAuthenticationProvider
     const { error } = await this.client.auth.resend({
       type: "signup",
       email: user.email,
+      options: { captchaToken },
     });
     if (error) {
       throw Error(getSupabaseErrorMessage(error), { cause: error });
@@ -356,13 +366,17 @@ class SupabaseAuthenticationProvider
           <EmailVerificationUi
             onResendVerification={this.onResendVerification}
             onCheckVerification={this.onCheckVerification}
+            captcha={this.config.captcha}
           />
         ),
       },
       {
         path: "/reset-password",
         element: (
-          <ZudokuPasswordResetUi onPasswordReset={this.onPasswordReset} />
+          <ZudokuPasswordResetUi
+            onPasswordReset={this.onPasswordReset}
+            captcha={this.config.captcha}
+          />
         ),
       },
       {
@@ -378,6 +392,7 @@ class SupabaseAuthenticationProvider
             providers={this.providers}
             enableUsernamePassword={this.enableUsernamePassword}
             disableSignUp={this.disableSignUp}
+            captcha={this.config.captcha}
             onOAuthSignIn={this.onOAuthSignIn}
             onUsernamePasswordSignIn={this.onUsernamePasswordSignIn}
           />
@@ -391,6 +406,7 @@ class SupabaseAuthenticationProvider
           <ZudokuSignUpUi
             providers={this.providers}
             enableUsernamePassword={this.enableUsernamePassword}
+            captcha={this.config.captcha}
             onOAuthSignUp={this.onOAuthSignUp}
             onUsernamePasswordSignUp={this.onUsernamePasswordSignUp}
           />
@@ -463,6 +479,9 @@ const getSupabaseErrorMessage = (error: unknown): string => {
   }
   if (errorMessage.includes("User not found")) {
     return "That email address doesn't match an existing account.";
+  }
+  if (errorMessage.toLowerCase().includes("captcha")) {
+    return "Captcha verification failed. Please complete the challenge and try again.";
   }
   if (errorMessage.includes("New password should be different")) {
     return "Your new password must be different from your current password.";
