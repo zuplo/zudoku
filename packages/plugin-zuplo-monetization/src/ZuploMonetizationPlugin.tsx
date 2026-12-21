@@ -8,6 +8,7 @@ import PricingPage from "./pages/PricingPage";
 import SubscriptionChangeConfirmPage from "./pages/SubscriptionChangeConfirmPage";
 import SubscriptionsPage from "./pages/SubscriptionsPage";
 import { pricingPageQuery, subscriptionsQuery } from "./queries.js";
+import { isSubscriptionCurrent } from "./utils/isSubscriptionCurrent.js";
 import ZuploMonetizationWrapper, {
   queryClient,
 } from "./ZuploMonetizationWrapper";
@@ -55,7 +56,7 @@ export const zuploMonetizationPlugin = createPlugin(
       const result = await queryClient.fetchQuery(subscriptionsQuery(context));
 
       return result.items.flatMap((sub) =>
-        sub.status !== "active"
+        !isSubscriptionCurrent(sub)
           ? []
           : sub.consumer.apiKeys.flatMap((apiKey) =>
               apiKey.expiresOn && new Date(apiKey.expiresOn) < new Date()
