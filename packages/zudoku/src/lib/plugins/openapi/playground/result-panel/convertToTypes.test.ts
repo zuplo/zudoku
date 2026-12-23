@@ -117,4 +117,49 @@ describe("generateInterface", () => {
 
     expect(generateInterface(input)).toBe(expected);
   });
+
+  it("should quote keys that are not valid identifiers", () => {
+    const input = {
+      "content-type": "text/html",
+      "2fa": true,
+      "first name": "John",
+      'say "hi"': 1,
+      "": null,
+      _id: 1,
+      $ref: "a",
+      class: "b",
+    };
+
+    const expected = [
+      "{",
+      '  "content-type": string;',
+      '  "2fa": boolean;',
+      '  "first name": string;',
+      '  "say \\"hi\\"": number;',
+      '  "": null;',
+      "  _id: number;",
+      "  $ref: string;",
+      "  class: string;",
+      "}",
+    ].join("\n");
+
+    expect(generateInterface(input)).toBe(expected);
+  });
+
+  it("should quote keys of nested objects and objects in arrays", () => {
+    const input = { "x-meta": { "a.b": 1 }, items: [{ "c/d": true }] };
+
+    const expected = [
+      "{",
+      '  "x-meta": {',
+      '    "a.b": number;',
+      "  };",
+      "  items: {",
+      '    "c/d": boolean;',
+      "  }[];",
+      "}",
+    ].join("\n");
+
+    expect(generateInterface(input)).toBe(expected);
+  });
 });
