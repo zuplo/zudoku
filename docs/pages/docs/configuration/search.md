@@ -192,6 +192,11 @@ an older version:
 range or tag, new Inkeep releases reach your site without a deploy, so an exact version is the safer
 choice for production.
 
+Zudoku validates only `version` and the required fields, and passes your other settings to the
+widget without checking them. The TypeScript types always describe the default version, whichever
+version you load. If you pick another version, check that it supports the settings you use: the
+widget can ignore a setting it doesn't know without showing an error.
+
 ### Customizing Inkeep
 
 Any other [base settings](https://docs.inkeep.com/cloud/ui-components/common-settings/base) can be
