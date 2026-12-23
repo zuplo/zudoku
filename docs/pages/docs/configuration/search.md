@@ -169,6 +169,29 @@ your [Zudoku Configuration](./overview.md):
 }
 ```
 
+### Choosing the Inkeep Version
+
+Zudoku loads Inkeep's [`@inkeep/cxkit-js`](https://www.npmjs.com/package/@inkeep/cxkit-js) widget
+from the jsDelivr CDN and pins it to a version tested with your Zudoku release. Set `version` to
+load a different one, for example to use a new Inkeep feature before upgrading Zudoku or to stay on
+an older version:
+
+```typescript
+{
+  // ...
+  search: {
+    type: "inkeep",
+    version: "0.5.119",
+    // ...required fields from above
+  },
+  // ...
+}
+```
+
+`version` accepts an exact version (`"0.5.119"`), a range (`"0.5"`), or a tag (`"latest"`). With a
+range or tag, new Inkeep releases reach your site without a deploy, so an exact version is the safer
+choice for production.
+
 ### Customizing Inkeep
 
 Any other [base settings](https://docs.inkeep.com/cloud/ui-components/common-settings/base) can be

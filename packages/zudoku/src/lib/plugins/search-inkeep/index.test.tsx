@@ -5,12 +5,18 @@
 import type { InkeepJS } from "@inkeep/cxkit-types";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { Fragment, StrictMode } from "react";
+import { Fragment, type ReactNode, StrictMode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import packageJson from "../../../../package.json" with { type: "json" };
 import { ZudokuProvider } from "../../components/context/ZudokuProvider.js";
 import { Search, SearchProvider } from "../../components/Search.js";
 import { ZudokuContext } from "../../core/ZudokuContext.js";
-import { inkeepSearchPlugin, type InkeepSearchPluginOptions } from "./index.js";
+import {
+  DEFAULT_INKEEP_VERSION,
+  inkeepSearchPlugin,
+  type InkeepSearchPluginOptions,
+} from "./index.js";
 
 type ModalSettings = {
   isOpen?: boolean;
@@ -37,8 +43,11 @@ const createInkeepMock = () => {
     unmount: () => void;
   }> = [];
 
+  const mountedWith: unknown[] = [];
+
   const ModalSearchAndChat = (props: { modalSettings?: ModalSettings }) => {
     let currentProps = props;
+    mountedWith.push(props);
     let uncontrolledOpen = false;
     let mounted = true;
 
@@ -103,7 +112,7 @@ const createInkeepMock = () => {
     return instance;
   };
 
-  return { instances, ModalSearchAndChat };
+  return { instances, mountedWith, ModalSearchAndChat };
 };
 
 let inkeep: ReturnType<typeof createInkeepMock>;
@@ -295,5 +304,33 @@ describe("inkeepSearchPlugin", () => {
     await flushDeferredUnmounts();
 
     expect(instances.every((instance) => !instance.isMounted())).toBe(true);
+  });
+
+  it.each([
+    [undefined, DEFAULT_INKEEP_VERSION],
+    ["0.5.90", "0.5.90"],
+    ["latest", "latest"],
+  ])("loads the widget script for version %s", (version, expected) => {
+    const plugin = inkeepSearchPlugin({
+      primaryBrandColor: "#26D6FF",
+      version,
+    }) as { getHead: () => ReactNode };
+
+    expect(renderToStaticMarkup(plugin.getHead())).toContain(
+      `src="https://cdn.jsdelivr.net/npm/@inkeep/cxkit-js@${expected}/+esm"`,
+    );
+  });
+
+  it("defaults to the version the types are written for", () => {
+    expect(packageJson.devDependencies["@inkeep/cxkit-types"]).toBe(
+      DEFAULT_INKEEP_VERSION,
+    );
+  });
+
+  it("does not pass the version on to Inkeep", async () => {
+    await renderSearch({ version: "0.5.90" });
+
+    expect(inkeep.mountedWith).toHaveLength(1);
+    expect(JSON.stringify(inkeep.mountedWith)).not.toContain("0.5.90");
   });
 });
