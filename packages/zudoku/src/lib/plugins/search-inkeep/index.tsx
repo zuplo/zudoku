@@ -23,6 +23,9 @@ declare global {
   }
 }
 
+// Keep in sync with the `@inkeep/cxkit-types` version in package.json
+export const DEFAULT_INKEEP_VERSION = "0.5.119";
+
 // All settings are intersected with Record<string, unknown> and passed through
 // as-is, so settings added in newer Inkeep versions can be used before they
 // appear in the type definitions.
@@ -30,6 +33,8 @@ export type InkeepSearchPluginOptions = InkeepBaseSettings &
   Record<string, unknown> & {
     // Discriminator from the Zudoku `search` config; not passed to Inkeep
     type?: "inkeep";
+    // Version, range or dist-tag of `@inkeep/cxkit-js` to load; not passed to Inkeep
+    version?: string;
     searchSettings?: InkeepSearchSettings & Record<string, unknown>;
     aiChatSettings?: InkeepAIChatSettings & Record<string, unknown>;
     modalSettings?: InkeepModalSettings & Record<string, unknown>;
@@ -49,6 +54,7 @@ const InkeepSearch = ({
   const config = useMemo<InkeepSettings>(() => {
     const {
       type: _type,
+      version: _version,
       searchSettings,
       aiChatSettings,
       modalSettings,
@@ -145,12 +151,14 @@ const InkeepSearch = ({
 export const inkeepSearchPlugin = (
   settings: InkeepSearchPluginOptions,
 ): ZudokuPlugin => {
+  const version = settings.version ?? DEFAULT_INKEEP_VERSION;
+
   return {
     getHead: () => {
       return (
         <script
           type="module"
-          src="https://cdn.jsdelivr.net/npm/@inkeep/cxkit-js@0.5.90/+esm"
+          src={`https://cdn.jsdelivr.net/npm/@inkeep/cxkit-js@${version}/+esm`}
           defer
         />
       );
