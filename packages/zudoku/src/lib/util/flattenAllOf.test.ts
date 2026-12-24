@@ -345,6 +345,62 @@ describe("flattenAllOf", () => {
     expect(result.required).toEqual(expect.arrayContaining(["id", "name"]));
   });
 
+  it.each([
+    ["the base schema", false, undefined],
+    ["the derived schema", undefined, false],
+    ["both", false, false],
+  ])(
+    "should keep all properties when additional properties are disallowed on %s",
+    (_, base, derived) => {
+      const schema = {
+        allOf: [
+          {
+            type: "object",
+            required: ["destination"],
+            properties: { destination: { type: "string" } },
+            ...(base === undefined ? {} : { additionalProperties: base }),
+          },
+        ],
+        type: "object",
+        properties: { machine: { type: "string" } },
+        ...(derived === undefined ? {} : { additionalProperties: derived }),
+      } as JSONSchema7;
+
+      expect(flattenAllOf(schema)).toEqual({
+        type: "object",
+        required: ["destination"],
+        properties: {
+          destination: { type: "string" },
+          machine: { type: "string" },
+        },
+        additionalProperties: false,
+      });
+    },
+  );
+
+  it("should prefer disallowed additional properties over a schema for them", () => {
+    const schema = {
+      allOf: [
+        {
+          type: "object",
+          properties: { id: { type: "string" } },
+          additionalProperties: { type: "string" },
+        },
+        {
+          type: "object",
+          properties: { name: { type: "string" } },
+          additionalProperties: false,
+        },
+      ],
+    } as JSONSchema7;
+
+    expect(flattenAllOf(schema)).toEqual({
+      type: "object",
+      properties: { id: { type: "string" }, name: { type: "string" } },
+      additionalProperties: false,
+    });
+  });
+
   it("should handle complex nested structures", () => {
     const schema = {
       type: "object",
@@ -755,5 +811,83 @@ describe("flattenAllOf processor", () => {
       ?.nested as Record<string, unknown>;
     expect(nestedProp).toHaveProperty("$ref");
     expect(nestedProp.$ref).toBe("#/components/schemas/Base");
+  });
+
+  it("should keep inherited properties in oneOf variants that disallow additional properties", async () => {
+    const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+    const schema = {
+      openapi: "3.1.0",
+      info: { title: "Test API", version: "1.0.0" },
+      paths: {},
+      components: {
+        schemas: {
+          DestinationSettings: {
+            type: "object",
+            properties: { path: { type: "string" } },
+          },
+          BackupSettings: {
+            type: "object",
+            required: ["destination"],
+            properties: { destination: ref("DestinationSettings") },
+            additionalProperties: false,
+          },
+          // Declares `destination` in a schema nested under `allOf`
+          BaseBackupSettings: {
+            allOf: [
+              ref("BackupSettings"),
+              { type: "object", properties: { retention: { type: "string" } } },
+            ],
+            additionalProperties: false,
+          },
+          MachineBackupSettings: {
+            allOf: [ref("BaseBackupSettings")],
+            type: "object",
+            properties: { volumes: { type: "string" } },
+            additionalProperties: false,
+          },
+          MssqlBackupSettings: {
+            allOf: [ref("BackupSettings")],
+            type: "object",
+            properties: { databases: { type: "string" } },
+            additionalProperties: false,
+          },
+          Policy: {
+            type: "object",
+            properties: {
+              settings: {
+                oneOf: [
+                  ref("MachineBackupSettings"),
+                  ref("MssqlBackupSettings"),
+                ],
+              },
+            },
+          },
+        },
+      },
+    } as unknown as OpenAPIDocument;
+
+    const result = await flattenAllOfProcessor({
+      schema,
+      file: "/test/file.json",
+      params: {},
+      dereference: async (schema) => schema,
+    });
+
+    const schemas = result.components?.schemas;
+    expect(schemas?.MachineBackupSettings).toMatchObject({
+      required: ["destination"],
+      properties: {
+        destination: ref("DestinationSettings"),
+        retention: { type: "string" },
+        volumes: { type: "string" },
+      },
+    });
+    expect(schemas?.MssqlBackupSettings).toMatchObject({
+      required: ["destination"],
+      properties: {
+        destination: ref("DestinationSettings"),
+        databases: { type: "string" },
+      },
+    });
   });
 });
