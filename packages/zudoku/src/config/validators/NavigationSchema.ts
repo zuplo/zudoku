@@ -53,7 +53,7 @@ export type NavigationLink = ReplaceFields<InputNavigationLink, ResolvedIcon>;
 
 export type NavigationCategoryLinkDoc = ReplaceFields<
   FinalNavigationCategoryLinkDoc,
-  { label: string; path: string } & ResolvedIcon
+  { label: string; categoryLabel?: string; path: string } & ResolvedIcon
 >;
 
 export type NavigationCategoryLinkLink = {
@@ -269,30 +269,40 @@ export class NavigationResolver {
 
   private async resolveLink(
     file: string,
+    categoryLabel?: string,
   ): Promise<NavigationCategoryLinkDoc | undefined> {
-    const doc = await this.resolveDoc(file);
+    const doc = await this.resolveDoc(file, categoryLabel);
 
     return doc
-      ? { type: "doc", file, label: doc.label, icon: doc.icon, path: doc.path }
+      ? {
+          type: "doc",
+          file,
+          label: doc.label,
+          categoryLabel,
+          icon: doc.icon,
+          path: doc.path,
+        }
       : undefined;
   }
 
   private async resolveItemCategoryLinkDoc(
     item: string | InputNavigationCategoryLinkDoc,
+    categoryLabel?: string,
   ): Promise<NavigationCategoryLink | undefined> {
     if (typeof item === "string") {
-      return this.resolveLink(item);
+      return this.resolveLink(item, categoryLabel);
     }
 
     if (item.type === "link") {
       return { type: "link", to: item.to, label: item.label };
     }
 
-    const doc = await this.resolveDoc(item.file);
+    const doc = await this.resolveDoc(item.file, categoryLabel);
     return doc
       ? {
           ...item,
           label: doc.label,
+          categoryLabel,
           icon: doc.icon,
           path: item.path ?? doc.path,
         }
@@ -342,7 +352,10 @@ export class NavigationResolver {
         ).filter(isNavigationItem);
 
         const resolvedLink = categoryItem.link
-          ? await this.resolveItemCategoryLinkDoc(categoryItem.link)
+          ? await this.resolveItemCategoryLinkDoc(
+              categoryItem.link,
+              categoryLabel,
+            )
           : undefined;
 
         // Filter out empty categories (no items and no link) in production
