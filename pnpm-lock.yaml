@@ -907,8 +907,8 @@ importers:
         specifier: 5.3.2
         version: 5.3.2
       posthog-node:
-        specifier: 5.61.0
-        version: 5.61.0(@opentelemetry/api@1.10.0)
+        specifier: 6.13.1
+        version: 6.13.1(@opentelemetry/api@1.10.0)
       quick-lru:
         specifier: 7.3.0
         version: 7.3.0
@@ -3968,11 +3968,11 @@ packages:
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
 
-  '@posthog/core@1.62.0':
-    resolution: {integrity: sha512-KjNwGC7s0141wnWWHubNMdg1lOhZjqKRw2OTNstuzdVvNDfvv2RbFJQSSvvABmbCmTXwlMpdnbb/M/aAigDnNQ==}
+  '@posthog/core@1.74.0':
+    resolution: {integrity: sha512-QQpSwEfm7rV/ZLx+/u73T42FBfzGsbqH6A5KixApnWm6qFvfssSSTHq9kCM87s5FsYUw0R02NllrWsCrSqPLcQ==}
 
-  '@posthog/types@1.418.0':
-    resolution: {integrity: sha512-WqDXUWH1R8OilBp2PfDpQIRZSCs3QyOnw7H3YK7lvZLCMIsOqSZAKJrrqYWt4f7FvnVCACRuNGCC0HKh3J/HWw==}
+  '@posthog/types@1.430.2':
+    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
   '@pothos/core@4.16.0':
     resolution: {integrity: sha512-csiYUWWgxdpw7drDAIPcsuFu4/FFCZpooa3OWsItwlbcYCfMzTr3//tRev6H7FivKanhX6c9TGwGEpDfppQb8g==}
@@ -8433,14 +8433,17 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-node@5.61.0:
-    resolution: {integrity: sha512-UzfNq5OcvRiQr/bPOYvenSQrYCgfLltAeBR1XhoieCpFZ/RHdiP3hQiuer4Nhh3/48GBn+lylmoNaBy23sgCoA==}
-    engines: {node: ^20.20.0 || >=22.22.0}
+  posthog-node@6.13.1:
+    resolution: {integrity: sha512-8OhT2eJda54PXazcsz7OvZj53uCsbvjzWsT652kufP8RcpBuZi4SHjeIQVLzqu6RWwKaOCf2dDuNHc4f9J8egw==}
+    engines: {node: '>=22.22.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
       rxjs: ^7.0.0
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
         optional: true
       rxjs:
         optional: true
@@ -12776,11 +12779,11 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@posthog/core@1.62.0':
+  '@posthog/core@1.74.0':
     dependencies:
-      '@posthog/types': 1.418.0
+      '@posthog/types': 1.430.2
 
-  '@posthog/types@1.418.0': {}
+  '@posthog/types@1.430.2': {}
 
   '@pothos/core@4.16.0(graphql@16.14.2)':
     dependencies:
@@ -17638,9 +17641,9 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  posthog-node@5.61.0(@opentelemetry/api@1.10.0):
+  posthog-node@6.13.1(@opentelemetry/api@1.10.0):
     dependencies:
-      '@posthog/core': 1.62.0
+      '@posthog/core': 1.74.0
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
 
