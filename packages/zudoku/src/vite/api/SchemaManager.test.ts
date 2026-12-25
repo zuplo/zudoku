@@ -46,6 +46,40 @@ describe("SchemaManager", () => {
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
+  it("passes the API's options, layered over defaults.apis, to processors", async () => {
+    const schemaPath = path.join(tempDir, "openapi.json");
+    await fs.writeFile(schemaPath, JSON.stringify(mockSchema));
+
+    const config: ConfigWithMeta = {
+      ...baseConfig,
+      defaults: { apis: { servers: "document", expandAllTags: false } },
+      apis: [
+        {
+          type: "file",
+          path: "test-api",
+          input: schemaPath,
+          options: { servers: "gateway" },
+        },
+      ],
+    };
+
+    const seen: unknown[] = [];
+    const manager = new SchemaManager({
+      storeDir,
+      config,
+      processors: [
+        ({ schema, options }) => {
+          seen.push(options);
+          return schema;
+        },
+      ],
+    });
+
+    await manager.processAllSchemas();
+
+    expect(seen).toEqual([{ servers: "gateway", expandAllTags: false }]);
+  });
+
   it("should process schema and store it", async () => {
     const schemaPath = path.join(tempDir, "openapi.json");
     await fs.writeFile(schemaPath, JSON.stringify(mockSchema));
