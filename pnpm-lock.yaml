@@ -650,7 +650,7 @@ importers:
         version: 3.2.0(graphql@16.14.2)
       '@hono/node-server':
         specifier: 2.1.6
-        version: 2.1.6(hono@4.13.26)
+        version: 2.1.6(hono@5.0.5)
       '@lekoarts/rehype-meta-as-attributes':
         specifier: 3.0.3
         version: 3.0.3
@@ -850,8 +850,8 @@ importers:
         specifier: 3.0.1
         version: 3.0.1
       hono:
-        specifier: 4.13.26
-        version: 4.13.26
+        specifier: 5.0.5
+        version: 5.0.5
       http-terminator:
         specifier: 3.2.0
         version: 3.2.0
@@ -7144,9 +7144,9 @@ packages:
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
-  hono@4.13.26:
-    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+    engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
     resolution: {integrity: sha512-+abwxtiEA52GCVIsQqut3S/uKTbUwYIp4Pe/vv+6py5XiXBCqMZHg6pA6Y5qhgLSEys0/cYuPbO0z1QFj5ZCmg==}
@@ -12007,9 +12007,9 @@ snapshots:
       protobufjs: 7.6.6
       yargs: 17.7.3
 
-  '@hono/node-server@2.1.6(hono@4.13.26)':
+  '@hono/node-server@2.1.6(hono@5.0.5)':
     dependencies:
-      hono: 4.13.26
+      hono: 5.0.5
 
   '@iconify/types@2.0.0': {}
 
@@ -15994,7 +15994,7 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hono@4.13.26: {}
+  hono@5.0.5: {}
 
   hookable@6.1.2: {}
 
