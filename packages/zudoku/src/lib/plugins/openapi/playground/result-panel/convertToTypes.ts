@@ -2,6 +2,11 @@ type JsonValue = string | number | boolean | null | JsonObject | JsonArray;
 type JsonObject = { [key: string]: JsonValue };
 type JsonArray = JsonValue[];
 
+// Keys that aren't plain identifiers (`content-type`, `2fa`) must be quoted to
+// be valid TypeScript.
+const toPropertyKey = (key: string) =>
+  /^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
+
 function inferType(value: JsonValue, indentation = ""): string {
   if (value === null) return "null";
   if (Array.isArray(value)) {
@@ -23,7 +28,7 @@ export function generateInterface(obj: JsonObject, indentation = ""): string {
 
   for (const [key, value] of Object.entries(obj)) {
     const propertyType = inferType(value, inner);
-    lines.push(`${inner}${key}: ${propertyType};`);
+    lines.push(`${inner}${toPropertyKey(key)}: ${propertyType};`);
   }
 
   lines.push(`${indentation}}`);
