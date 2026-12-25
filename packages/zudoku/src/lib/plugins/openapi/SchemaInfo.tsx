@@ -11,11 +11,12 @@ import {
   WebhookIcon,
 } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
-import { Link, Navigate, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Separator } from "zudoku/ui/Separator.js";
 import { Markdown } from "../../components/Markdown.js";
 import { useSidebar } from "../../components/navigation/sidebarStore.js";
 import { PagefindSearchMeta } from "../../components/PagefindSearchMeta.js";
+import { Redirect } from "../../components/Redirect.js";
 import { Badge } from "../../ui/Badge.js";
 import { Button } from "../../ui/Button.js";
 import { Card, CardContent } from "../../ui/Card.js";
@@ -283,7 +284,7 @@ export const SchemaInfo = ({
   // preserving any existing query string.
   if (!shouldShowInfoPage(showInfoPage, !!description) && redirectTo) {
     return (
-      <Navigate
+      <Redirect
         to={{ pathname: redirectTo, search: location.search }}
         replace
       />
