@@ -262,6 +262,12 @@ authentication: {
   redirectToAfterSignUp: "/welcome",
   redirectToAfterSignIn: "/dashboard",
   redirectToAfterSignOut: "/",
+
+  // Optional: Show a captcha on email and password forms (see Captcha Protection)
+  captcha: {
+    provider: "turnstile", // or "hcaptcha"
+    siteKey: "<your-site-key>",
+  },
 }
 ```
 
@@ -271,6 +277,9 @@ The Supabase authentication provider automatically creates the following routes:
 
 - `/signin` - Sign in (email and password when enabled, plus any configured OAuth providers)
 - `/signup` - Sign up (same as sign-in)
+- `/reset-password` - Request a password reset email
+- `/update-password` - Set a new password from the reset link
+- `/verify-email` - Email confirmation status and resend
 - `/signout` - Sign out
 
 If you configure a custom `basePath`, these routes will be prefixed with that path (e.g.,
@@ -321,6 +330,51 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
 ```
+
+## Captcha Protection
+
+Supabase can require a captcha on sign-up, password sign-in, password reset, and resending the
+confirmation email. Zudoku supports both providers Supabase offers:
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) and
+[hCaptcha](https://www.hcaptcha.com/).
+
+1. Create a site in your captcha provider's dashboard and copy its **site key** and **secret key**.
+   Add every domain your portal runs on, including `localhost` for local development.
+2. In the Supabase Dashboard, go to **Authentication** → **Configuration** → **Attack Protection**,
+   enable **Captcha protection**, choose the same provider, and paste the **secret key**.
+3. Add the **site key** to your Zudoku config:
+
+```ts title="zudoku.config.ts"
+export default {
+  authentication: {
+    type: "supabase",
+    supabaseUrl: "https://your-project.supabase.co",
+    supabaseKey: "<your-publishable-key>",
+    captcha: {
+      provider: "turnstile", // or "hcaptcha"
+      siteKey: "<your-site-key>",
+    },
+  },
+};
+```
+
+The widget appears on the sign-in, sign-up, password reset, and email verification pages, and the
+submit button stays disabled until the challenge is solved. Each token is used once, so the widget
+resets after every attempt. OAuth sign-in does not use a captcha, because the OAuth provider handles
+that step.
+
+:::caution
+
+Turn on captcha in Supabase and in Zudoku together. If Supabase requires a captcha and `captcha` is
+missing from your Zudoku config, every email and password request fails with a captcha error.
+
+:::
+
+If your site sends a Content Security Policy, allow the provider's domains:
+
+- Turnstile: `https://challenges.cloudflare.com` in `script-src` and `frame-src`
+- hCaptcha: `https://hcaptcha.com` and `https://*.hcaptcha.com` in `script-src`, `frame-src`,
+  `style-src`, and `connect-src`
 
 ## Invite-only sign-ups
 
@@ -375,6 +429,11 @@ via the Supabase admin API.
 
 7. **Authentication Not Working**: Make sure you have installed `@supabase/supabase-js` in your
    project dependencies.
+
+8. **"Captcha verification failed"**: Check that the `provider` and `siteKey` in your Zudoku config
+   match the provider and secret key set in Supabase under **Attack Protection**, and that your
+   domain is allowed in the captcha provider's dashboard. See
+   [Captcha Protection](#captcha-protection).
 
 ## Next Steps
 

@@ -11,22 +11,28 @@ import {
   CardHeader,
   CardTitle,
 } from "zudoku/ui/Card.js";
+import type { CaptchaConfig } from "../../../config/validators/ZudokuConfig.js";
 import createVariantComponent from "../../util/createVariantComponent.js";
 import { getRelativeRedirectUrl } from "../utils/relativeRedirectUrl.js";
+import { useCaptcha } from "./Captcha.js";
 
 export const EmailVerificationUi = ({
   onResendVerification,
   onCheckVerification,
+  captcha: captchaConfig,
 }: {
-  onResendVerification: () => Promise<void>;
+  onResendVerification: (captchaToken?: string) => Promise<void>;
   onCheckVerification: () => Promise<boolean>;
+  captcha?: CaptchaConfig;
 }) => {
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
   const relativeRedirectTo = getRelativeRedirectUrl(redirectTo);
 
+  const captcha = useCaptcha(captchaConfig);
   const resendMutation = useMutation({
-    mutationFn: () => onResendVerification(),
+    mutationFn: () => onResendVerification(captcha.token),
+    onSettled: captcha.reset,
   });
 
   const checkVerificationMutation = useQuery({
@@ -98,10 +104,11 @@ export const EmailVerificationUi = ({
             </div>
           </div>
 
+          {captcha.widget}
           <Button
             variant="outline"
             onClick={() => void resendMutation.mutate()}
-            disabled={resendMutation.isPending}
+            disabled={resendMutation.isPending || !captcha.isReady}
             className="w-full gap-2"
           >
             {resendMutation.isPending ? (

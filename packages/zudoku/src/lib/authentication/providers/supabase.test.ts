@@ -7,6 +7,9 @@ import supabaseAuth from "./supabase.js";
 
 const getUser = vi.fn();
 const signInWithOAuth = vi.fn();
+const signInWithPassword = vi.fn();
+const resetPasswordForEmail = vi.fn();
+const resend = vi.fn();
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
@@ -16,6 +19,10 @@ vi.mock("@supabase/supabase-js", () => ({
         Promise.resolve({ data: { session: null }, error: null }),
       getUser: (token: string) => getUser(token),
       signInWithOAuth: (args: unknown) => signInWithOAuth(args),
+      signInWithPassword: (args: unknown) => signInWithPassword(args),
+      resetPasswordForEmail: (email: string, options: unknown) =>
+        resetPasswordForEmail(email, options),
+      resend: (args: unknown) => resend(args),
     },
   }),
 }));
@@ -24,6 +31,7 @@ const buildProvider = (
   options: {
     redirectToAfterSignIn?: string;
     redirectToAfterSignUp?: string;
+    captcha?: { provider: "turnstile" | "hcaptcha"; siteKey: string };
   } = {},
 ) =>
   supabaseAuth({
@@ -189,5 +197,101 @@ describe("supabase sign-in redirects", () => {
     window.history.replaceState({}, "", "/signin");
     await getOAuthHandler(buildProvider(), "/signin")("github");
     expect(new URL(oauthRedirectTo()).pathname).toBe("/");
+  });
+});
+
+type CaptchaRouteProps = {
+  captcha?: unknown;
+  onUsernamePasswordSignIn?: (
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) => Promise<void>;
+  onPasswordReset?: (email: string, captchaToken?: string) => Promise<void>;
+};
+
+const getRouteProps = (
+  provider: ReturnType<typeof buildProvider>,
+  path: string,
+) => {
+  if (!isNavigationPlugin(provider)) throw new Error("No routes");
+  const element = provider.getRoutes().find((r) => r.path === path)?.element;
+  if (!isValidElement<CaptchaRouteProps>(element)) {
+    throw new Error("No element");
+  }
+  return element.props;
+};
+
+describe("supabase captcha", () => {
+  const captcha = { provider: "turnstile", siteKey: "site-key" } as const;
+
+  afterEach(() => vi.clearAllMocks());
+
+  test("passes captcha config to every form that calls Supabase", () => {
+    const provider = buildProvider({ captcha });
+    for (const path of [
+      "/signin",
+      "/signup",
+      "/reset-password",
+      "/verify-email",
+    ]) {
+      expect(getRouteProps(provider, path).captcha).toEqual(captcha);
+    }
+  });
+
+  test("sends the captcha token on password sign-in", async () => {
+    signInWithPassword.mockResolvedValueOnce({
+      data: { session: null },
+      error: null,
+    });
+    const { onUsernamePasswordSignIn } = getRouteProps(
+      buildProvider({ captcha }),
+      "/signin",
+    );
+    await onUsernamePasswordSignIn?.("u@example.com", "pw", "token-1");
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: "u@example.com",
+      password: "pw",
+      options: { captchaToken: "token-1" },
+    });
+  });
+
+  test("sends the captcha token on password reset", async () => {
+    resetPasswordForEmail.mockResolvedValueOnce({ error: null });
+    const { onPasswordReset } = getRouteProps(
+      buildProvider({ captcha }),
+      "/reset-password",
+    );
+    await onPasswordReset?.("u@example.com", "token-2");
+    expect(resetPasswordForEmail).toHaveBeenCalledWith(
+      "u@example.com",
+      expect.objectContaining({ captchaToken: "token-2" }),
+    );
+  });
+
+  test("maps Supabase captcha errors to a readable message", async () => {
+    resetPasswordForEmail.mockResolvedValueOnce({
+      error: new Error("captcha protection: request disallowed (no token)"),
+    });
+    const { onPasswordReset } = getRouteProps(
+      buildProvider({ captcha }),
+      "/reset-password",
+    );
+    await expect(onPasswordReset?.("u@example.com")).rejects.toThrow(
+      "Captcha verification failed",
+    );
+  });
+
+  test("requestEmailVerification skips the tokenless resend", async () => {
+    getUser.mockResolvedValueOnce({
+      data: { user: { email: "u@example.com" } },
+    });
+    const navigate: NavigateFunction = vi.fn();
+    await buildProvider({ captcha }).requestEmailVerification?.(
+      { navigate },
+      {},
+    );
+    expect(resend).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith("/verify-email");
   });
 });
