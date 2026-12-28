@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Head } from "@unhead/react";
-import { Navigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { useApiIdentities } from "../../components/context/ZudokuContext.js";
 import { Markdown } from "../../components/Markdown.js";
 import { usePrevNext } from "../../components/navigation/utils.js";
 import { PagefindSearchMeta } from "../../components/PagefindSearchMeta.js";
 import { Pagination } from "../../components/Pagination.js";
+import { Redirect } from "../../components/Redirect.js";
 import { ApiHeader } from "./ApiHeader.js";
 import { useCreateQuery } from "./client/useCreateQuery.js";
 import { useOasConfig } from "./context.js";
@@ -224,7 +225,7 @@ export const OperationList = ({
   if (!schema.tag) {
     // Route targets a tag or untagged ops that don't exist in this version
     if (tag || tagFromParams || untagged) {
-      return <Navigate to=".." replace />;
+      return <Redirect to=".." replace />;
     }
 
     return (

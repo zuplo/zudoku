@@ -11,6 +11,9 @@ export type RenderContextValue = {
   status: number;
   bypassProtection: boolean;
   ssrAuth?: SSRAuthState;
+  // Set during SSR when a component asks for a redirect (see `Redirect`).
+  // The server then answers with a redirect instead of the rendered HTML.
+  redirect?: { location: string; status: number };
 };
 
 export const RenderContext = createContext<RenderContextValue>({
@@ -26,4 +29,15 @@ export const setSsrStatus = (
   if (typeof window !== "undefined") return;
   if (onlyIfUnset && renderContext.status !== 200) return;
   renderContext.status = status;
+};
+
+export const setSsrRedirect = (
+  renderContext: RenderContextValue,
+  location: string,
+  status = 302,
+) => {
+  if (typeof window !== "undefined") return;
+  // The first redirect rendered wins, like the first matching loader redirect.
+  if (renderContext.redirect) return;
+  renderContext.redirect = { location, status };
 };
