@@ -27,9 +27,9 @@
     }
   },
   "dependencies": {
-    "@docsearch/core": "^5.2.0",
-    "@docsearch/css": "^5.2.0",
-    "@docsearch/modal": "^5.2.0"
+    "@docsearch/core": "^5.3.0",
+    "@docsearch/css": "^5.3.0",
+    "@docsearch/modal": "^5.3.0"
   },
   "devDependencies": {
     "@types/react": "catalog:",
