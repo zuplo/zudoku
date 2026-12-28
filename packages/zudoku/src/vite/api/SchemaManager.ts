@@ -153,12 +153,21 @@ export class SchemaManager {
         this.referencedBy.get(file)?.add(filePath);
       });
 
+    const apiConfig = ensureArray(this.config.apis ?? []).find(
+      (c) => c.type === "file" && c.path === configuredPath,
+    );
+    const options = {
+      ...this.config.defaults?.apis,
+      ...apiConfig?.options,
+    };
+
     const processedSchema = await this.processors.reduce(
       async (schema, processor) =>
         processor({
           schema: await schema,
           file: filePath,
           params,
+          options,
           dereference: (schema) =>
             new $RefParser<OpenAPIDocument>().dereference(schema, {
               dereference: {
@@ -209,9 +218,7 @@ export class SchemaManager {
         ? existingSchema.path
         : paramsPath(params) || schemaVersion;
 
-    const config = ensureArray(this.config.apis ?? []).find(
-      (c) => c.type === "file" && c.path === configuredPath,
-    );
+    const config = apiConfig;
 
     const processed = {
       schema: processedSchema,

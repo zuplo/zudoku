@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { OpenAPIDocument } from "../../lib/oas/graphql/index.js";
 import { fileExists } from "../file-exists.js";
 import { getCurrentConfig } from "../loader.js";
+import type { ApiOptionsConfig } from "./ZudokuConfig.js";
 
 // Schema for build processors
 export const BuildProcessorSchema = z.custom<
@@ -12,6 +13,8 @@ export const BuildProcessorSchema = z.custom<
     file: string;
     schema: OpenAPIDocument;
     params: Record<string, string>;
+    // The API's `options`, layered over `defaults.apis`.
+    options?: ApiOptionsConfig;
     dereference: (schema: OpenAPIDocument) => Promise<OpenAPIDocument>;
   }) => OpenAPIDocument | Promise<OpenAPIDocument>
 >((val) => typeof val === "function");

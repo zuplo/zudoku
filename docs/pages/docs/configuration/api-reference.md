@@ -307,6 +307,7 @@ const config = {
       disableSecurity: true, // Disable security scheme display and playground auth (default)
       disableMcpAuthInstructions: false, // Hide auth steps in the MCP server card
       showVersionSelect: "if-available", // Control version selector visibility
+      servers: "gateway", // On Zuplo, show the gateway URL as the server
       expandAllTags: true, // Control initial expanded state of tag categories
       showInfoPage: true, // Always show the info page (unset = show only if a description is set)
       schemaDownload: {
@@ -342,6 +343,12 @@ Available options:
   - `"if-available"`: Show version selector only when multiple versions exist (default)
   - `"always"`: Always show version selector (disabled if only one version)
   - `"hide"`: Never show version selector
+- `servers`: Control which servers the API reference shows for a file schema when the site is built
+  on Zuplo. Sites built elsewhere always show the document's `servers`
+  - `"gateway"`: Replace the document's `servers` with the URL of the Zuplo gateway the site belongs
+    to (default)
+  - `"document"`: Keep the `servers` from the OpenAPI document, for example when the API is served
+    from another host
 - `expandAllTags`: Control initial expanded state of tag categories (default: `true`)
 - `showInfoPage`: Control the API information page shown as the index route. Set to `true` to always
   show it, or `false` to always redirect the API root to the first tag. When unset, the page is
