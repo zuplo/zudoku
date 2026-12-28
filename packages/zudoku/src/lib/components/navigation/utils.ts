@@ -140,11 +140,24 @@ export const useCurrentItem = () => {
   const pathname = joinUrl(useLocation().pathname);
   const { navigation } = useCurrentNavigation();
 
-  return traverseNavigation(navigation, (item) => {
-    if (item.type === "doc" && joinUrl(item.path) === pathname) {
-      return item;
-    }
-  });
+  // Prefer a doc entry anywhere in the tree; a category link pointing to the
+  // same page is only used when the page isn't listed as a doc.
+  return (
+    traverseNavigation(navigation, (item) => {
+      if (item.type === "doc" && joinUrl(item.path) === pathname) {
+        return item;
+      }
+    }) ??
+    traverseNavigation(navigation, (item) => {
+      if (
+        item.type === "category" &&
+        item.link?.type === "doc" &&
+        joinUrl(item.link.path) === pathname
+      ) {
+        return item.link;
+      }
+    })
+  );
 };
 
 export const useIsCategoryOpen = (category: NavigationCategory) => {
