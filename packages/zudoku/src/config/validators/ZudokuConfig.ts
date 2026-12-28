@@ -428,6 +428,13 @@ const SearchSchema = z
     // user can set other inkeep settings
     z.looseObject({
       type: z.literal("inkeep"),
+      version: z
+        .string()
+        .regex(/^[\w.^~-]+$/, {
+          message:
+            'search.version must be a version, range or tag of @inkeep/cxkit-js, e.g. "0.5.119", "0.5" or "latest"',
+        })
+        .optional(),
       apiKey: z.string(),
       integrationId: z.string(),
       organizationId: z.string(),

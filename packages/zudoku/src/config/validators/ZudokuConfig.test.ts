@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { validateConfig } from "./ZudokuConfig.js";
+import { validateConfig, ZudokuConfig } from "./ZudokuConfig.js";
 
 const mockConsoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
 
@@ -739,5 +739,28 @@ describe("validateConfig parsed result", () => {
       );
       spy.mockRestore();
     });
+  });
+
+  it.each([
+    ["0.5.90", true],
+    ["0.5", true],
+    ["^0.5.90", true],
+    ["latest", true],
+    ["", false],
+    ["0.5.90/dist/embed.js", false],
+  ])("validates the inkeep version %j", (version, isValid) => {
+    const result = ZudokuConfig.safeParse({
+      search: {
+        type: "inkeep",
+        version,
+        apiKey: "key",
+        integrationId: "integration",
+        organizationId: "org",
+        primaryBrandColor: "#26D6FF",
+        organizationDisplayName: "Example",
+      },
+    });
+
+    expect(result.success).toBe(isValid);
   });
 });
