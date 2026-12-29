@@ -597,4 +597,137 @@ describe("SchemaManager", () => {
       ]),
     );
   });
+
+  it("should resolve $dynamicRef and $dynamicAnchor in OpenAPI 3.1 schemas", async () => {
+    const dynamicSchema = {
+      openapi: "3.1.0",
+      info: { title: "Dynamic Ref API", version: "1.0.0" },
+      paths: {
+        "/users": {
+          get: {
+            responses: {
+              "200": {
+                description: "Paged users",
+                content: {
+                  "application/json": {
+                    schema: { $ref: "#/components/schemas/UserPagedResponse" },
+                  },
+                },
+              },
+            },
+          },
+        },
+        "/orders": {
+          get: {
+            responses: {
+              "200": {
+                description: "Paged orders",
+                content: {
+                  "application/json": {
+                    schema: { $ref: "#/components/schemas/OrderPagedResponse" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          User: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              email: { type: "string" },
+            },
+          },
+          Order: {
+            type: "object",
+            properties: {
+              orderId: { type: "string" },
+              amount: { type: "number" },
+            },
+          },
+          PagedResponse: {
+            type: "object",
+            $defs: {
+              item: {
+                $dynamicAnchor: "item",
+                type: "object",
+              },
+            },
+            properties: {
+              data: {
+                type: "array",
+                items: { $dynamicRef: "#item" },
+              },
+              total: { type: "integer" },
+            },
+          },
+          UserPagedResponse: {
+            $ref: "#/components/schemas/PagedResponse",
+            $defs: {
+              item: {
+                $dynamicAnchor: "item",
+                $ref: "#/components/schemas/User",
+              },
+            },
+          },
+          OrderPagedResponse: {
+            $defs: {
+              item: {
+                $dynamicAnchor: "item",
+                $ref: "#/components/schemas/Order",
+              },
+            },
+            allOf: [
+              { $ref: "#/components/schemas/PagedResponse" },
+              {
+                type: "object",
+                properties: {
+                  currency: { type: "string" },
+                },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    const schemaPath = path.join(tempDir, "openapi-dynamic.json");
+    await fs.writeFile(schemaPath, JSON.stringify(dynamicSchema));
+
+    const manager = new SchemaManager({
+      storeDir,
+      config: {
+        ...baseConfig,
+        apis: [{ type: "file", path: "dynamic-api", input: schemaPath }],
+      },
+      processors: [],
+    });
+
+    await manager.processAllSchemas();
+
+    const latest = manager.getLatestSchema("dynamic-api");
+    invariant(latest, "Processed schema not found");
+
+    const schemas = latest.schema.components?.schemas as Record<string, any>;
+    expect(schemas.UserPagedResponse.properties.data.items).toEqual({
+      $ref: "#/components/schemas/User",
+    });
+    expect(schemas.OrderPagedResponse.properties.data.items).toEqual({
+      $ref: "#/components/schemas/Order",
+    });
+    expect(schemas.OrderPagedResponse.properties.currency).toEqual({
+      type: "string",
+    });
+    expect(schemas.PagedResponse.properties.data.items).toEqual({
+      type: "object",
+    });
+
+    const generatedCode = await fs.readFile(latest.importKey, "utf-8");
+    expect(generatedCode).not.toContain("$dynamicRef");
+    expect(generatedCode).toContain("#/components/schemas/User");
+    expect(generatedCode).toContain("#/components/schemas/Order");
+  });
 });
