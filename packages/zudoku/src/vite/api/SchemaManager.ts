@@ -8,6 +8,7 @@ import type {
   ApiOptionsConfig,
   VersionConfig,
 } from "../../config/validators/ZudokuConfig.js";
+import { resolveDynamicRefs } from "../../lib/oas/parser/dereference/resolveDynamicRefs.js";
 import type { OpenAPIDocument } from "../../lib/oas/parser/index.js";
 import { ensureArray } from "../../lib/util/ensureArray.js";
 import { flattenAllOfProcessor } from "../../lib/util/flattenAllOfProcessor.js";
@@ -105,6 +106,7 @@ export class SchemaManager {
     this.config = config;
     this.processors = [
       ({ schema }) => upgradeOpenApi(schema),
+      ({ schema }) => resolveDynamicRefs(schema) as OpenAPIDocument,
       flattenAllOfProcessor,
       ...processors,
     ];

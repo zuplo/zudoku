@@ -1,5 +1,6 @@
 import type { JSONSchema4, JSONSchema6 } from "json-schema";
 import { CIRCULAR_REF } from "../../graphql/constants.js";
+import { resolveDynamicRefs } from "./resolveDynamicRefs.js";
 import { resolveLocalRef } from "./resolveRef.js";
 
 export type JSONSchema = JSONSchema4 | JSONSchema6;
@@ -23,7 +24,7 @@ export const dereference = async (
     return cache.get(schema)!;
   }
 
-  const cloned = structuredClone(schema);
+  const cloned = resolveDynamicRefs(structuredClone(schema));
   const visited = new Set<unknown>();
 
   const resolve = async (current: unknown, path: string) => {
