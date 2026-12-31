@@ -19,6 +19,8 @@ vi.hoisted(() => {
 
 const firebase = vi.hoisted(() => ({
   authStateReady: vi.fn<() => Promise<void>>(),
+  signInWithPopup: vi.fn(),
+  createUserWithEmailAndPassword: vi.fn(),
   auth: {
     currentUser: null as null | {
       uid: string;
@@ -43,6 +45,11 @@ vi.mock("firebase/auth", () => ({
       return firebase.auth.currentUser;
     },
   })),
+  signInWithPopup: firebase.signInWithPopup,
+  createUserWithEmailAndPassword: firebase.createUserWithEmailAndPassword,
+  GoogleAuthProvider: vi.fn(function GoogleAuthProvider() {
+    return { providerId: "google.com" };
+  }),
 }));
 
 const config = {
@@ -186,5 +193,120 @@ describe("firebase initial auth restoration", () => {
 
     await expect(signedRequest).resolves.toBe(request);
     expect(request.headers.get("Authorization")).toBe("Bearer firebase-token");
+  });
+});
+
+describe("firebase sign-in and sign-up auth state", () => {
+  beforeEach(() => {
+    firebase.auth.currentUser = null;
+    firebase.authStateReady.mockReset();
+    firebase.authStateReady.mockResolvedValue();
+    firebase.signInWithPopup.mockReset();
+    firebase.createUserWithEmailAndPassword.mockReset();
+    delete window.ZUDOKU_SSR_AUTH;
+    useAuthState.getState().setLoggedOut();
+  });
+
+  const getRouteElementProps = (path: "/signin" | "/signup") => {
+    const provider = firebaseAuth({
+      ...config,
+      providers: ["google", "password"],
+    });
+    const route = provider.getRoutes().find((r) => r.path === path);
+    if (!route?.element || typeof route.element !== "object") {
+      throw new Error(`Route ${path} not found`);
+    }
+    return (
+      route.element as {
+        props: Record<string, (...args: never[]) => Promise<void>>;
+      }
+    ).props;
+  };
+
+  test("onOAuthSignIn resets isPending when signInWithPopup rejects", async () => {
+    const props = getRouteElementProps("/signin");
+    await vi.waitFor(() =>
+      expect(useAuthState.getState().isPending).toBe(false),
+    );
+
+    const popupError = Object.assign(new Error("Popup closed"), {
+      code: "auth/popup-closed-by-user",
+    });
+    firebase.signInWithPopup.mockRejectedValue(popupError);
+
+    await expect(props.onOAuthSignIn("google")).rejects.toThrow(
+      "The sign-in popup was closed before completing. Please try again.",
+    );
+    expect(useAuthState.getState().isPending).toBe(false);
+    expect(useAuthState.getState().isAuthenticated).toBe(false);
+  });
+
+  test("onOAuthSignIn resets isPending when provider is unknown", async () => {
+    const props = getRouteElementProps("/signin");
+    await vi.waitFor(() =>
+      expect(useAuthState.getState().isPending).toBe(false),
+    );
+
+    await expect(props.onOAuthSignIn("unknown-provider")).rejects.toThrow(
+      "Provider unknown-provider not found",
+    );
+    expect(useAuthState.getState().isPending).toBe(false);
+  });
+
+  test("onUsernamePasswordSignUp resets isPending when createUserWithEmailAndPassword rejects", async () => {
+    const props = getRouteElementProps("/signup");
+    await vi.waitFor(() =>
+      expect(useAuthState.getState().isPending).toBe(false),
+    );
+
+    const emailError = Object.assign(new Error("Email in use"), {
+      code: "auth/email-already-in-use",
+    });
+    firebase.createUserWithEmailAndPassword.mockRejectedValue(emailError);
+
+    await expect(
+      props.onUsernamePasswordSignUp("user@example.com", "secret123"),
+    ).rejects.toThrow("The email address is already used by another account.");
+    expect(useAuthState.getState().isPending).toBe(false);
+    expect(useAuthState.getState().isAuthenticated).toBe(false);
+  });
+
+  test("onOAuthSignUp logs the user in on success and resets isPending on failure", async () => {
+    const props = getRouteElementProps("/signup");
+    await vi.waitFor(() =>
+      expect(useAuthState.getState().isPending).toBe(false),
+    );
+
+    const popupError = Object.assign(new Error("Popup blocked"), {
+      code: "auth/popup-blocked",
+    });
+    firebase.signInWithPopup.mockRejectedValueOnce(popupError);
+
+    await expect(props.onOAuthSignUp("google")).rejects.toThrow(
+      "The sign-in popup was blocked by your browser. Please allow popups and try again.",
+    );
+    expect(useAuthState.getState().isPending).toBe(false);
+    expect(useAuthState.getState().isAuthenticated).toBe(false);
+
+    firebase.signInWithPopup.mockResolvedValueOnce({
+      user: {
+        uid: "oauth-user-1",
+        email: "oauth@example.com",
+        displayName: "OAuth User",
+        emailVerified: true,
+        photoURL: "https://example.com/oauth.png",
+      },
+    });
+
+    await props.onOAuthSignUp("google");
+    expect(useAuthState.getState()).toMatchObject({
+      isAuthenticated: true,
+      isPending: false,
+      profile: {
+        sub: "oauth-user-1",
+        email: "oauth@example.com",
+        name: "OAuth User",
+      },
+    });
   });
 });
