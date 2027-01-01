@@ -274,25 +274,7 @@ class FirebaseAuthenticationProvider
             enableUsernamePassword={this.enableUsernamePassword}
             disableSignUp={this.disableSignUp}
             onOAuthSignIn={async (providerId: string) => {
-              useAuthState.setState({ isPending: true });
-              const provider = await getProviderForId(providerId);
-              if (!provider) {
-                throw new AuthorizationError(
-                  `Provider ${providerId} not found`,
-                );
-              }
-              const result = await signInWithPopup(this.auth, provider);
-              useAuthState.setState({ isPending: false });
-              useAuthState.getState().setLoggedIn({
-                providerData: { type: "firebase", user: result.user },
-                profile: {
-                  sub: result.user.uid,
-                  email: result.user.email ?? undefined,
-                  name: result.user.displayName ?? undefined,
-                  emailVerified: result.user.emailVerified,
-                  pictureUrl: result.user.photoURL ?? undefined,
-                },
-              });
+              await this.signInWithOAuthProvider(providerId);
             }}
             onUsernamePasswordSignIn={async (
               email: string,
@@ -325,25 +307,26 @@ class FirebaseAuthenticationProvider
             enableUsernamePassword={this.enableUsernamePassword}
             enableEmailLink={this.enableEmailLink}
             onOAuthSignUp={async (providerId: string) => {
-              const provider = await getProviderForId(providerId);
-              if (!provider) {
-                throw new AuthorizationError(
-                  `Provider ${providerId} not found`,
-                );
-              }
-              await signInWithPopup(this.auth, provider);
+              await this.signInWithOAuthProvider(providerId);
             }}
             onUsernamePasswordSignUp={async (
               email: string,
               password: string,
             ) => {
-              useAuthState.setState({ isPending: true });
-              const createUser = await createUserWithEmailAndPassword(
-                this.auth,
-                email,
-                password,
-              );
-              await this.setUserLoggedIn(createUser.user);
+              try {
+                useAuthState.setState({ isPending: true });
+                const createUser = await createUserWithEmailAndPassword(
+                  this.auth,
+                  email,
+                  password,
+                );
+                await this.setUserLoggedIn(createUser.user);
+              } catch (error) {
+                useAuthState.setState({ isPending: false });
+                throw new Error(getFirebaseErrorMessage(error), {
+                  cause: error,
+                });
+              }
             }}
           />
         ),
@@ -430,6 +413,21 @@ class FirebaseAuthenticationProvider
   onPageLoad = () => {
     void this.restoreInitialAuthState();
   };
+
+  private async signInWithOAuthProvider(providerId: string) {
+    try {
+      useAuthState.setState({ isPending: true });
+      const provider = await getProviderForId(providerId);
+      const result = await signInWithPopup(this.auth, provider);
+      await this.setUserLoggedIn(result.user);
+    } catch (error) {
+      useAuthState.setState({ isPending: false });
+      if (error instanceof AuthorizationError) {
+        throw error;
+      }
+      throw new Error(getFirebaseErrorMessage(error), { cause: error });
+    }
+  }
 
   private async setUserLoggedIn(user: User) {
     useAuthState.getState().setLoggedIn({
