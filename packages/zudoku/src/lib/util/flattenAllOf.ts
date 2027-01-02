@@ -28,9 +28,33 @@ const { mergeArrayOfSchemaDefinitions } = createMerger({
   },
 });
 
-const shallowAllOfMerge = createShallowAllOfMerge(
-  mergeArrayOfSchemaDefinitions,
-);
+// With `additionalProperties: false`, the merger drops every property that the
+// other `allOf` branches declare, because no value could satisfy all branches.
+// Generators put it on base and derived schemas alike, so the docs would lose
+// inherited properties. Merge without it, then close the merged schema again.
+const mergeClosedSchemas = (
+  schemas: JSONSchema7Definition[],
+): JSONSchema7Definition => {
+  let isClosed = false;
+  const openSchemas = schemas.map((schema) => {
+    if (typeof schema !== "object" || schema.additionalProperties !== false) {
+      return schema;
+    }
+    isClosed = true;
+    const { additionalProperties: _, ...rest } = schema;
+    return rest;
+  });
+
+  const merged = mergeArrayOfSchemaDefinitions(openSchemas);
+  if (!isClosed || merged === false) return merged;
+
+  return {
+    ...(typeof merged === "object" ? merged : {}),
+    additionalProperties: false,
+  };
+};
+
+const shallowAllOfMerge = createShallowAllOfMerge(mergeClosedSchemas);
 
 // Recursively flattens all `allOf` keywords in a JSON Schema object.
 export const flattenAllOf = (
